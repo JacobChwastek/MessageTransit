@@ -1,11 +1,7 @@
+# Local OTLP backend for the explicit OpenTelemetry specs. Jaeger v2 receives OTLP on 4317 (gRPC)
+# and 4318 (HTTP), the default OtlpExporter endpoints, and shows the traces at http://localhost:16686.
 docker run -d --name jaeger \
-            -e COLLECTOR_ZIPKIN_HTTP_PORT=9411 \
-            -p 5775:5775/udp \
-            -p 6831:6831/udp \
-            -p 6832:6832/udp \
-            -p 5778:5778 \
-            -p 16686:16686 \
-            -p 14268:14268 \
-            -p 14250:14250 \
-            -p 9411:9411 \
-            jaegertracing/all-in-one:1.21
+            -p 127.0.0.1:4317:4317 \
+            -p 127.0.0.1:4318:4318 \
+            -p 127.0.0.1:16686:16686 \
+            jaegertracing/jaeger:2.22.0
