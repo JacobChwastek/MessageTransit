@@ -52,7 +52,7 @@
     ".github/workflows/nightly-transports.yml": "d451c26b5ec74772a68f04b69ac8e275ddcaa62c5d55180d9f31abb656a67b20",
     ".github/workflows/release.yml": "b6ada9ddaa8e6c792357eb78c589656f6551633263cc36eb24fe7bbaca03e7c1",
     "Directory.Build.props": "ddbd6d3542c4217a2fa15634e6b10eebea77aa5c90eb0289cbe9f4183de67d89",
-    "Directory.Packages.props": "7423d232fd86ee4999b9e9d198806093126f41a84fcf2d2803939027d05b39a6",
+    "Directory.Packages.props": "6d12af38eb93c60c70c50b6b8e7e745899f5c212f7ac01507319d23d6c988398",
     "MessageTransit.slnx": "b8857a4ad0d5e9a7cf906d66d16a4477f7e7a8daeaeac69047ab6318773e269f",
     "NuGetAudit.props": "e2746340f2403a1c9545af6de95b5edb610ed044328003c7cf8f290e466b17ee",
     "global.json": "20c93ca7812d0a9825eef71217156f95ab2f4fe5aadfeb22ebc1c24b630018d3",
@@ -97,8 +97,8 @@
     "src/Transports/MessageTransit.WebJobs.ServiceBusIntegration/MessageTransit.WebJobs.ServiceBusIntegration.csproj": "eaf5f3ad28d598416e60a63b402b276cd2a44a1ace97eb90aaf1383911dc1c92",
     "tests/Directory.Build.props": "274c3b32da1267db2fb90868123a4093430a8a1b82aa92a70f5186c5710ce1f2",
     "tests/MessageTransit.Abstractions.Tests/MessageTransit.Abstractions.Tests.csproj": "125908f008c5d5822380869547c68a54231e461be3f66e27a0425a96e159931a",
-    "tests/MessageTransit.ActiveMqTransport.IntegrationTests/MessageTransit.ActiveMqTransport.IntegrationTests.csproj": "3f44a01b54f5dacad8ab4345e23814cf04f7340908d1ffb91c59d3bc6ef7957f",
-    "tests/MessageTransit.AmazonSqsTransport.IntegrationTests/MessageTransit.AmazonSqsTransport.IntegrationTests.csproj": "4dccb28ffd1f6b898c31a0a38d87de8813f5dde034605771581900f83a7faedd",
+    "tests/MessageTransit.ActiveMqTransport.IntegrationTests/MessageTransit.ActiveMqTransport.IntegrationTests.csproj": "cc4afd56c5568d227c1eb31a3bf73819aa60c9849a00940bf87ac84c3fb93afe",
+    "tests/MessageTransit.AmazonSqsTransport.IntegrationTests/MessageTransit.AmazonSqsTransport.IntegrationTests.csproj": "8dc01885b81e7e6aef94b8c23d3b9fed1ee9af215ebf9af4367a22f0bdb598c4",
     "tests/MessageTransit.Analyzers.Tests/MessageTransit.Analyzers.Tests.csproj": "98c0a4fa1f7ab1781c4f9cc52eebaee066279e906c5dc4fb404e98cd92c65d26",
     "tests/MessageTransit.Azure.Cosmos.IntegrationTests/MessageTransit.Azure.Cosmos.IntegrationTests.csproj": "6522a3951abbbb95eca3245f1d4f6d3324c467adf839ae9549c808d1395dc2a8",
     "tests/MessageTransit.Azure.ServiceBus.Core.Tests/MessageTransit.Azure.ServiceBus.Core.Tests.csproj": "18d106c60ab4d42a53fe320e679fbea89d07b3f34596111402b882b2038db59f",
@@ -107,7 +107,7 @@
     "tests/MessageTransit.BenchmarkConsole/MessageTransit.BenchmarkConsole.csproj": "26fa4b813307127705bb316f69fbc876df1ad89f18014af2b969abfc59ba3c88",
     "tests/MessageTransit.DapperIntegration.Tests/MessageTransit.DapperIntegration.Tests.csproj": "a8fb31301554464aa8720b30aa20740de7ff12c22e622a39b07843257708a3a6",
     "tests/MessageTransit.DynamoDbIntegration.Tests/MessageTransit.DynamoDbIntegration.Tests.csproj": "c3205d90d92cb124473ca2beccc63890b6290572649af2fc1f5342b82c92d64f",
-    "tests/MessageTransit.EntityFrameworkCoreIntegration.IntegrationTests/MessageTransit.EntityFrameworkCoreIntegration.IntegrationTests.csproj": "1e6a1c0661f6ddc9796a51063a28ff171c01589cbf97def302946e58d9e5519f",
+    "tests/MessageTransit.EntityFrameworkCoreIntegration.IntegrationTests/MessageTransit.EntityFrameworkCoreIntegration.IntegrationTests.csproj": "4a233d69cd04a6d6a6983ca325099af9dea337657311f3361fd7f1775b0da17a",
     "tests/MessageTransit.EventHubIntegration.IntegrationTests/MessageTransit.EventHubIntegration.IntegrationTests.csproj": "ba9544f3a7f22946c72ed5b7e7b953ffad2d41694225a9b46d7305ece66dce35",
     "tests/MessageTransit.HangfireIntegration.Tests/MessageTransit.HangfireIntegration.Tests.csproj": "62c960d07f01245e4d32a1156cf2645a7c458c0db6883d6fdeef447eb0f03e34",
     "tests/MessageTransit.Interop.NServiceBus.Tests/MessageTransit.Interop.NServiceBus.Tests.csproj": "173dd2d6735a856ed2acde2e2a264066b786308a5e9346b077b374c5d5c96496",
@@ -116,10 +116,10 @@
     "tests/MessageTransit.MongoDbIntegration.IntegrationTests/MessageTransit.MongoDbIntegration.IntegrationTests.csproj": "aa22bf3b2e8c758251f22609568ae0c429d196e4fb11a88f13445782e442ff38",
     "tests/MessageTransit.NHibernateIntegration.Tests/MessageTransit.NHibernateIntegration.Tests.csproj": "e087f6141e9d41d7815a62879febd1b7985f1798827d56525a21dca97347c684",
     "tests/MessageTransit.QuartzIntegration.Tests/MessageTransit.QuartzIntegration.Tests.csproj": "0ccda43cf820419a567f9a01f58a74e8f8537bb9d5dc4c1e4f69a02155806eee",
-    "tests/MessageTransit.RabbitMqTransport.IntegrationTests/MessageTransit.RabbitMqTransport.IntegrationTests.csproj": "e838b12bfea3117c3d6e1d4af980b695b713aab96fe91e76b103ff05f010ed33",
+    "tests/MessageTransit.RabbitMqTransport.IntegrationTests/MessageTransit.RabbitMqTransport.IntegrationTests.csproj": "c011736ef983da8c500520450787a78b0e6e5d6cc0c8aecfe9f416ad734a36a2",
     "tests/MessageTransit.RedisIntegration.IntegrationTests/MessageTransit.RedisIntegration.IntegrationTests.csproj": "0ad0eec99b2892fb79ffc2dfb92e9d2233eafd1d5e8c2dfafa9798a55cb9bbf2",
     "tests/MessageTransit.SignalR.Tests/MessageTransit.SignalR.Tests.csproj": "dcf468c354c16eb29ccd977a7e9329cc6e3d97abefbaf717565c8382697069c8",
-    "tests/MessageTransit.SqlTransport.IntegrationTests/MessageTransit.SqlTransport.IntegrationTests.csproj": "3f00a49989a85b2be19491acd5898ab10d395242e7fcaabc01d52dd5ff956b74",
+    "tests/MessageTransit.SqlTransport.IntegrationTests/MessageTransit.SqlTransport.IntegrationTests.csproj": "8d52abeb1f96e271969bcf62147305608c14b3695abb5b4ac7db190b6c8073c6",
     "tests/MessageTransit.Testing.Containers/MessageTransit.Testing.Containers.csproj": "13d977629f045c70624750f23f66bede6a30f7276e6ed8d1b67a9e687de09add",
     "tests/MessageTransit.Tests/MessageTransit.Tests.csproj": "184b5003f9f3dfe921826ce9b03f4f1b9ac74f24bd5e1f1d00c6e49b33da6e07"
   },
@@ -604,28 +604,21 @@
           "element": "PackageVersion",
           "attributes": {
             "Include": "OpenTelemetry.Exporter.Console",
-            "Version": "1.12.0"
-          }
-        },
-        {
-          "element": "PackageVersion",
-          "attributes": {
-            "Include": "OpenTelemetry.Exporter.Jaeger",
-            "Version": "1.5.1"
+            "Version": "1.20.1"
           }
         },
         {
           "element": "PackageVersion",
           "attributes": {
             "Include": "OpenTelemetry.Exporter.OpenTelemetryProtocol",
-            "Version": "1.9.0"
+            "Version": "1.20.1"
           }
         },
         {
           "element": "PackageVersion",
           "attributes": {
             "Include": "OpenTelemetry.Extensions.Hosting",
-            "Version": "1.12.0"
+            "Version": "1.20.1"
           }
         },
         {
@@ -2060,7 +2053,7 @@
         {
           "element": "PackageReference",
           "attributes": {
-            "Include": "OpenTelemetry.Exporter.Jaeger"
+            "Include": "OpenTelemetry.Exporter.OpenTelemetryProtocol"
           }
         },
         {
@@ -2157,7 +2150,7 @@
         {
           "element": "PackageReference",
           "attributes": {
-            "Include": "OpenTelemetry.Exporter.Jaeger"
+            "Include": "OpenTelemetry.Exporter.OpenTelemetryProtocol"
           }
         },
         {
@@ -2830,7 +2823,7 @@
         {
           "element": "PackageReference",
           "attributes": {
-            "Include": "OpenTelemetry.Exporter.Jaeger"
+            "Include": "OpenTelemetry.Exporter.OpenTelemetryProtocol"
           }
         },
         {
@@ -3509,7 +3502,7 @@
         {
           "element": "PackageReference",
           "attributes": {
-            "Include": "OpenTelemetry.Exporter.Jaeger"
+            "Include": "OpenTelemetry.Exporter.OpenTelemetryProtocol"
           }
         },
         {
@@ -3758,12 +3751,6 @@
           "element": "PackageReference",
           "attributes": {
             "Include": "NUnit3TestAdapter"
-          }
-        },
-        {
-          "element": "PackageReference",
-          "attributes": {
-            "Include": "OpenTelemetry.Exporter.Jaeger"
           }
         },
         {
@@ -10332,16 +10319,16 @@
               ]
             },
             {
-              "id": "OpenTelemetry.Exporter.Jaeger",
+              "id": "OpenTelemetry.Exporter.OpenTelemetryProtocol",
               "origin": "tests/MessageTransit.ActiveMqTransport.IntegrationTests/MessageTransit.ActiveMqTransport.IntegrationTests.csproj",
               "kind": "direct",
-              "version": "1.5.1",
+              "version": "1.20.1",
               "version_source": "evaluated PackageVersion",
               "central_versions": [
                 {
-                  "id": "OpenTelemetry.Exporter.Jaeger",
+                  "id": "OpenTelemetry.Exporter.OpenTelemetryProtocol",
                   "metadata": {
-                    "Version": "1.5.1"
+                    "Version": "1.20.1"
                   },
                   "origin": "Directory.Packages.props"
                 }
@@ -10351,13 +10338,13 @@
               "id": "OpenTelemetry.Extensions.Hosting",
               "origin": "tests/MessageTransit.ActiveMqTransport.IntegrationTests/MessageTransit.ActiveMqTransport.IntegrationTests.csproj",
               "kind": "direct",
-              "version": "1.12.0",
+              "version": "1.20.1",
               "version_source": "evaluated PackageVersion",
               "central_versions": [
                 {
                   "id": "OpenTelemetry.Extensions.Hosting",
                   "metadata": {
-                    "Version": "1.12.0"
+                    "Version": "1.20.1"
                   },
                   "origin": "Directory.Packages.props"
                 }
@@ -10650,16 +10637,16 @@
               ]
             },
             {
-              "id": "OpenTelemetry.Exporter.Jaeger",
+              "id": "OpenTelemetry.Exporter.OpenTelemetryProtocol",
               "origin": "tests/MessageTransit.AmazonSqsTransport.IntegrationTests/MessageTransit.AmazonSqsTransport.IntegrationTests.csproj",
               "kind": "direct",
-              "version": "1.5.1",
+              "version": "1.20.1",
               "version_source": "evaluated PackageVersion",
               "central_versions": [
                 {
-                  "id": "OpenTelemetry.Exporter.Jaeger",
+                  "id": "OpenTelemetry.Exporter.OpenTelemetryProtocol",
                   "metadata": {
-                    "Version": "1.5.1"
+                    "Version": "1.20.1"
                   },
                   "origin": "Directory.Packages.props"
                 }
@@ -10669,13 +10656,13 @@
               "id": "OpenTelemetry.Extensions.Hosting",
               "origin": "tests/MessageTransit.AmazonSqsTransport.IntegrationTests/MessageTransit.AmazonSqsTransport.IntegrationTests.csproj",
               "kind": "direct",
-              "version": "1.12.0",
+              "version": "1.20.1",
               "version_source": "evaluated PackageVersion",
               "central_versions": [
                 {
                   "id": "OpenTelemetry.Extensions.Hosting",
                   "metadata": {
-                    "Version": "1.12.0"
+                    "Version": "1.20.1"
                   },
                   "origin": "Directory.Packages.props"
                 }
@@ -11883,13 +11870,13 @@
               "id": "OpenTelemetry.Exporter.OpenTelemetryProtocol",
               "origin": "tests/MessageTransit.Benchmark/MessageTransit.Benchmark.csproj",
               "kind": "direct",
-              "version": "1.9.0",
+              "version": "1.20.1",
               "version_source": "evaluated PackageVersion",
               "central_versions": [
                 {
                   "id": "OpenTelemetry.Exporter.OpenTelemetryProtocol",
                   "metadata": {
-                    "Version": "1.9.0"
+                    "Version": "1.20.1"
                   },
                   "origin": "Directory.Packages.props"
                 }
@@ -12830,16 +12817,16 @@
               ]
             },
             {
-              "id": "OpenTelemetry.Exporter.Jaeger",
+              "id": "OpenTelemetry.Exporter.OpenTelemetryProtocol",
               "origin": "tests/MessageTransit.EntityFrameworkCoreIntegration.IntegrationTests/MessageTransit.EntityFrameworkCoreIntegration.IntegrationTests.csproj",
               "kind": "direct",
-              "version": "1.5.1",
+              "version": "1.20.1",
               "version_source": "evaluated PackageVersion",
               "central_versions": [
                 {
-                  "id": "OpenTelemetry.Exporter.Jaeger",
+                  "id": "OpenTelemetry.Exporter.OpenTelemetryProtocol",
                   "metadata": {
-                    "Version": "1.5.1"
+                    "Version": "1.20.1"
                   },
                   "origin": "Directory.Packages.props"
                 }
@@ -15102,16 +15089,16 @@
               ]
             },
             {
-              "id": "OpenTelemetry.Exporter.Jaeger",
+              "id": "OpenTelemetry.Exporter.OpenTelemetryProtocol",
               "origin": "tests/MessageTransit.RabbitMqTransport.IntegrationTests/MessageTransit.RabbitMqTransport.IntegrationTests.csproj",
               "kind": "direct",
-              "version": "1.5.1",
+              "version": "1.20.1",
               "version_source": "evaluated PackageVersion",
               "central_versions": [
                 {
-                  "id": "OpenTelemetry.Exporter.Jaeger",
+                  "id": "OpenTelemetry.Exporter.OpenTelemetryProtocol",
                   "metadata": {
-                    "Version": "1.5.1"
+                    "Version": "1.20.1"
                   },
                   "origin": "Directory.Packages.props"
                 }
@@ -15121,13 +15108,13 @@
               "id": "OpenTelemetry.Extensions.Hosting",
               "origin": "tests/MessageTransit.RabbitMqTransport.IntegrationTests/MessageTransit.RabbitMqTransport.IntegrationTests.csproj",
               "kind": "direct",
-              "version": "1.12.0",
+              "version": "1.20.1",
               "version_source": "evaluated PackageVersion",
               "central_versions": [
                 {
                   "id": "OpenTelemetry.Extensions.Hosting",
                   "metadata": {
-                    "Version": "1.12.0"
+                    "Version": "1.20.1"
                   },
                   "origin": "Directory.Packages.props"
                 }
@@ -15927,22 +15914,6 @@
                   "origin": "Directory.Packages.props"
                 }
               ]
-            },
-            {
-              "id": "OpenTelemetry.Exporter.Jaeger",
-              "origin": "tests/MessageTransit.SqlTransport.IntegrationTests/MessageTransit.SqlTransport.IntegrationTests.csproj",
-              "kind": "direct",
-              "version": "1.5.1",
-              "version_source": "evaluated PackageVersion",
-              "central_versions": [
-                {
-                  "id": "OpenTelemetry.Exporter.Jaeger",
-                  "metadata": {
-                    "Version": "1.5.1"
-                  },
-                  "origin": "Directory.Packages.props"
-                }
-              ]
             }
           ],
           "framework_references": [
@@ -16629,13 +16600,13 @@
               "id": "OpenTelemetry.Exporter.Console",
               "origin": "tests/MessageTransit.Tests/MessageTransit.Tests.csproj",
               "kind": "direct",
-              "version": "1.12.0",
+              "version": "1.20.1",
               "version_source": "evaluated PackageVersion",
               "central_versions": [
                 {
                   "id": "OpenTelemetry.Exporter.Console",
                   "metadata": {
-                    "Version": "1.12.0"
+                    "Version": "1.20.1"
                   },
                   "origin": "Directory.Packages.props"
                 }
@@ -16645,13 +16616,13 @@
               "id": "OpenTelemetry.Extensions.Hosting",
               "origin": "tests/MessageTransit.Tests/MessageTransit.Tests.csproj",
               "kind": "direct",
-              "version": "1.12.0",
+              "version": "1.20.1",
               "version_source": "evaluated PackageVersion",
               "central_versions": [
                 {
                   "id": "OpenTelemetry.Extensions.Hosting",
                   "metadata": {
-                    "Version": "1.12.0"
+                    "Version": "1.20.1"
                   },
                   "origin": "Directory.Packages.props"
                 }
