@@ -18,6 +18,7 @@ using Middleware;
 using Middleware.Outbox;
 using RetryPolicies;
 using Serialization;
+using Transports;
 using Util;
 
 
@@ -347,5 +348,24 @@ public class BusOutboxDeliveryService<TDbContext> : BackgroundService
         {
             //
         }
+    }
+}
+
+
+/// <summary>
+/// Delivers the bus outbox messages saved in <typeparamref name="TDbContext" /> through the bus instance <typeparamref name="TBus" />.
+/// It is registered when the bus outbox is configured inside <c>AddMessageTransit&lt;TBus&gt;</c>.
+/// </summary>
+/// <typeparam name="TBus">The bus instance type that owns the outbox</typeparam>
+/// <typeparam name="TDbContext">The DbContext type that stores the outbox</typeparam>
+public class BusOutboxDeliveryService<TBus, TDbContext> : BusOutboxDeliveryService<TDbContext>
+    where TBus : class, IBus
+    where TDbContext : DbContext
+{
+    public BusOutboxDeliveryService(IBusInstance<TBus> busInstance, IOptionsMonitor<OutboxDeliveryServiceOptions> options,
+        IOptions<EntityFrameworkOutboxOptions<TDbContext>> outboxOptions, ILogger<BusOutboxDeliveryService<TDbContext>> logger, IServiceProvider provider)
+        : base(busInstance.BusControl, Options.Create(options.Get(EntityFrameworkTypedBusOutbox<TBus, TDbContext>.OptionsName)), outboxOptions,
+            provider.GetRequiredService<EntityFrameworkTypedBusOutboxNotification<TBus, TDbContext>>(), logger, provider)
+    {
     }
 }
