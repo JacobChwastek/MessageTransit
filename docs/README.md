@@ -10,6 +10,7 @@ Start with the repository [README](../README.md) for requirements, the package f
 - [StackExchange.Redis 3 upgrade](migration/redis.md): the StackExchange.Redis 3 changes that affect Redis saga storage and the applications that use it.
 - [NUnit 5](migration/nunit-5.md): the NUnit 5 changes that affect test projects using `MessageTransit.TestFramework`.
 - [SqlClient 7](migration/sql-server.md): Microsoft.Data.SqlClient 7 for the SQL Server transport and Dapper packages, including Microsoft Entra authentication.
+- [Bus outbox on typed bus instances](migration/typed-bus-outbox.md): the EF Core and MongoDB bus outbox inside `AddMessageTransit<TBus>`, the change for hosts with a default bus, and the one-bus-per-store rule.
 
 ## Quartz scheduling
 
