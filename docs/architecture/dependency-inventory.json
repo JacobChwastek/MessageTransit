@@ -47,7 +47,7 @@
     "errors": []
   },
   "input_sha256": {
-    ".github/workflows/build.yml": "0e2edd2b0f5778b4e211690e39696777adbf002ee0af286fd3aac1871319c526",
+    ".github/workflows/build.yml": "fdc478a126bd6ede6111a223609f267955be2633b91ee30b796685b248cbb8fe",
     ".github/workflows/docs.yml": "08549c743c84447d3036014a1b3a1598086477d94362f77ba92c872ad953e31a",
     ".github/workflows/integration.yml": "6bbffb50bab2dccacb31c8c274415af8555a75e2119e6a35eeebc07deaaac694",
     ".github/workflows/nightly-transports.yml": "d451c26b5ec74772a68f04b69ac8e275ddcaa62c5d55180d9f31abb656a67b20",
@@ -61,7 +61,7 @@
     "scripts/release_symbols/Directory.Packages.props": "17284cb74605517cbec8a8153505da71a685b28694b67b5ef80608cd79b1c0ea",
     "scripts/release_symbols/ReleaseSymbols.csproj": "727d0721f11212e08035cc59275b0226c0092f3ea92492d621c3d25879ef974f",
     "signing.props": "895b9ce7062f9db9404bfb3b53fe0a48109d169ad92e03e34c5e4e656183dba8",
-    "src/Directory.Build.props": "209c502cc26d22e39b0bb5a5904739c1b31ac437ace6c5e2aa4f6aaf48cdc285",
+    "src/Directory.Build.props": "edea1e8270ca814e3714bb895e0890d0ba4336dba9bae333c2a141732a068918",
     "src/MessageTransit.Abstractions/MessageTransit.Abstractions.csproj": "b7fdbc65b1433c6e4621b9095264b418e7718f74a3e0a80f1a7d9050f82d66f8",
     "src/MessageTransit.Analyzers/MessageTransit.Analyzers.csproj": "31582aae0c6f22e4b8735cd954bd3ba0de339c9c5f4647ec54f4b36d722232d4",
     "src/MessageTransit.Interop.NServiceBus/MessageTransit.Interop.NServiceBus.csproj": "d4a9fdf13ddd02f07e486d9d553012bc0287cad8430fe98eb5399a60e8b66184",
