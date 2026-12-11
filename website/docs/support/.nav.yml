@@ -1,0 +1,6 @@
+title: "Getting Help"
+nav:
+  - "Overview": index.md
+  - common-mistakes.md
+  - packages.md
+  - show-configuration.md

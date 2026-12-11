@@ -47,8 +47,9 @@
     "errors": []
   },
   "input_sha256": {
-    ".github/workflows/build.yml": "e32f96ccd18ea65060f5c74a0d75e3b1297ab43de9b9438cc106702ecfcb0010",
-    ".github/workflows/integration.yml": "7fdbc2def2fc7ed0cfdc00479a523d0fc60cd453b6d0009c02bc68b9acc21a77",
+    ".github/workflows/build.yml": "0e2edd2b0f5778b4e211690e39696777adbf002ee0af286fd3aac1871319c526",
+    ".github/workflows/docs.yml": "08549c743c84447d3036014a1b3a1598086477d94362f77ba92c872ad953e31a",
+    ".github/workflows/integration.yml": "6bbffb50bab2dccacb31c8c274415af8555a75e2119e6a35eeebc07deaaac694",
     ".github/workflows/nightly-transports.yml": "d451c26b5ec74772a68f04b69ac8e275ddcaa62c5d55180d9f31abb656a67b20",
     ".github/workflows/release.yml": "b6ada9ddaa8e6c792357eb78c589656f6551633263cc36eb24fe7bbaca03e7c1",
     "Directory.Build.props": "ddbd6d3542c4217a2fa15634e6b10eebea77aa5c90eb0289cbe9f4183de67d89",

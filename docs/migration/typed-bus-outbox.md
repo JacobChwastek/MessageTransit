@@ -56,8 +56,8 @@ Before this release, `UseBusOutbox()` always attached the outbox to the default 
 
 - **Hosts with only typed buses** failed to start, because the delivery service needed `IBusControl`.
 - **Hosts with a default bus and a typed bus:**
-  - the typed bus sent immediately instead of using the outbox;
-  - the default bus stored its scoped sends and publishes in the typed bus's `DbContext` or MongoDB store.
+    - the typed bus sent immediately instead of using the outbox;
+    - the default bus stored its scoped sends and publishes in the typed bus's `DbContext` or MongoDB store.
 
 If your host has a default bus and configures `UseBusOutbox()` only inside `AddMessageTransit<TBus>`, the default bus no longer stores messages in that outbox. The stored rows do not record which bus wrote them, so old and upgraded instances must not run against the same store at the same time. Upgrade every instance that shares the store in this order:
 

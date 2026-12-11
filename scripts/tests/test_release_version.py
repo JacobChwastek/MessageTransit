@@ -80,6 +80,64 @@ class VersionTests(unittest.TestCase):
             with self.subTest(version=version, number=number), self.assertRaises(ValueError):
                 mod.pull_request_preview(version, number)
 
+    def test_documentation_only_changes_are_recognized(self):
+        mod = load()
+        self.assertTrue(mod.documentation_only(['website/docs/index.md', 'docs/migration/redis.md']))
+        self.assertFalse(mod.documentation_only(['website/zensical.toml', 'src/MessageTransit/Bus.cs']))
+        self.assertFalse(mod.documentation_only(['README.md']))
+        self.assertFalse(mod.documentation_only(['NuGet.README.md']))
+        # repository docs that the build checks or release evidence relies on still release
+        self.assertFalse(mod.documentation_only(['docs/legal/redistribution-inventory.md']))
+        self.assertFalse(mod.documentation_only(['docs/architecture/dependency-inventory.json']))
+        self.assertFalse(mod.documentation_only(['docs/releasing.md']))
+        self.assertFalse(mod.documentation_only([]))
+
+    def test_documentation_only_range_releases_nothing_unless_forced(self):
+        mod = load()
+        outputs = {}
+
+        def run(*arguments, docs_only=True):
+            def fake_git(*args):
+                if args[0] == 'tag':
+                    return 'messagetransit-v1.0.0'
+                if args[0] == 'diff':
+                    return 'website/docs/index.md' if docs_only else 'website/docs/index.md\nsrc/MessageTransit/Bus.cs'
+                if args[0] == 'log':
+                    return 'docs: update the site\x00'
+                return 'abc123'
+            with patch.object(mod, 'git', fake_git), patch('sys.argv', ['release_version.py', *arguments]), \
+                    patch('sys.stdout', io.StringIO()) as out:
+                mod.main()
+            outputs[arguments, docs_only] = out.getvalue().strip()
+            return outputs[arguments, docs_only]
+
+        self.assertEqual(run(), '1.0.0 (documentation only, nothing to release)')
+        self.assertEqual(run('--preview-number', '7'), '1.0.0 (documentation only, nothing to release)')
+        self.assertEqual(run(docs_only=False), '1.0.1 (candidate)')
+        self.assertEqual(run('--bump', 'patch'), '1.0.1 (candidate)')
+
+    def test_documentation_commit_after_preview_does_not_block_stable_promotion(self):
+        mod = load()
+
+        def run(*arguments):
+            def fake_git(*args):
+                if args[0] == 'tag':
+                    return 'messagetransit-v1.0.0\nmessagetransit-v1.1.0-preview.1'
+                if args[0] == 'diff':
+                    # only docs changed after 1.1.0-preview.1, while source changed since 1.0.0
+                    return 'website/docs/index.md' if '1.1.0-preview.1' in args[2] else 'src/MessageTransit/Bus.cs\nwebsite/docs/index.md'
+                if args[0] == 'log':
+                    return 'docs: update the site\x00' if '1.1.0-preview.1' in args[2] else 'docs: update the site\x00feat: add feature\x00'
+                return 'abc123'
+            with patch.object(mod, 'git', fake_git), patch('sys.argv', ['release_version.py', *arguments]), \
+                    patch('sys.stdout', io.StringIO()) as out:
+                mod.main()
+            return out.getvalue().strip()
+
+        self.assertEqual(run('--channel', 'preview'), '1.1.0-preview.1 (documentation only, nothing to release)')
+        self.assertEqual(run(), '1.1.0 (candidate)')
+        self.assertEqual(run('--preview-number', '7'), '1.1.0-preview.7 (candidate)')
+
 
 if __name__ == '__main__':
     unittest.main()

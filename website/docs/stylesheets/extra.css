@@ -1,0 +1,35 @@
+/* Colours for the GitHub alert types the theme does not style by default. */
+
+.md-typeset .admonition.caution,
+.md-typeset details.caution {
+  background-color: #ff17441a;
+}
+
+.md-typeset .caution > .admonition-title::before,
+.md-typeset .caution > summary::before {
+  background-color: #ff1744;
+  -webkit-mask-image: var(--md-admonition-icon--danger);
+  mask-image: var(--md-admonition-icon--danger);
+}
+
+.md-typeset .caution > .admonition-title::after,
+.md-typeset .caution > summary::after {
+  color: #ff1744;
+}
+
+.md-typeset .admonition.important,
+.md-typeset details.important {
+  background-color: #7c4dff1a;
+}
+
+.md-typeset .important > .admonition-title::before,
+.md-typeset .important > summary::before {
+  background-color: #7c4dff;
+  -webkit-mask-image: var(--md-admonition-icon--info);
+  mask-image: var(--md-admonition-icon--info);
+}
+
+.md-typeset .important > .admonition-title::after,
+.md-typeset .important > summary::after {
+  color: #7c4dff;
+}
