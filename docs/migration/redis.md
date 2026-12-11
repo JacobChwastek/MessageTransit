@@ -19,4 +19,4 @@ Other libraries in the application that reference StackExchange.Redis are resolv
 
 ## Regression coverage
 
-The [Redis integration tests](../../tests/MessageTransit.RedisIntegration.IntegrationTests) run against Redis and Valkey. They cover saga initiation and correlation with and without optimistic concurrency, key prefixes, container registration, the job service, RESP3 negotiation, exclusive lock ownership, lock and saga expiry, cancellation of a lock wait, concurrent updates to one saga in both concurrency modes, reconnecting after the server drops the connection, and closing connections on shutdown.
+The [Redis integration tests](https://github.com/JacobChwastek/MessageTransit/tree/master/tests/MessageTransit.RedisIntegration.IntegrationTests) run against Redis and Valkey. They cover saga initiation and correlation with and without optimistic concurrency, key prefixes, container registration, the job service, RESP3 negotiation, exclusive lock ownership, lock and saga expiry, cancellation of a lock wait, concurrent updates to one saga in both concurrency modes, reconnecting after the server drops the connection, and closing connections on shutdown.

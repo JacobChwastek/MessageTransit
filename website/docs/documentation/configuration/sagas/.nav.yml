@@ -1,0 +1,8 @@
+title: "Saga State Machines"
+nav:
+  - "Overview": overview.md
+  - "States": state.md
+  - "Events": event.md
+  - "Requests": requests.md
+  - "Registration": registration.md
+  - "Custom Activities": custom.md

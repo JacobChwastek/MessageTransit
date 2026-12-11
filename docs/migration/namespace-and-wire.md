@@ -7,18 +7,19 @@ MessageTransit does not interoperate with MassTransit processes. Do not run Mass
 ## Before you start
 
 - **Runtime.** MessageTransit runtime packages require .NET 10. Retarget the application and its test projects first.
-- **Release status.** No MessageTransit release has been published yet. Build packages from source as described in the [README](../../README.md#build-source-and-local-packages), and use one version for every MessageTransit package.
+- **Release status.** MessageTransit packages are published on [NuGet.org](https://www.nuget.org/packages/MessageTransit), except `MessageTransit.Azure.ServiceBus.Core`, `MessageTransit.Azure.Cosmos`, `MessageTransit.Azure.Storage`, `MessageTransit.WebJobs.EventHubs` and `MessageTransit.WebJobs.ServiceBus`, which are not published yet. To use one of those, build it from source as described in the [README](https://github.com/JacobChwastek/MessageTransit#build-source-and-local-packages). Use one version for every MessageTransit package.
 - **Deployment plan.** Decide whether the migrated application starts on fresh broker entities and stores, or whether existing work must be drained first. See [plan the cutover](#5-plan-the-cutover).
 - **Entity Framework 6.** The EF6 integration has been removed. Move EF6 saga repositories to EF Core first, using the [EF Core migration guide](entity-framework-core.md).
+- **Dependency upgrades.** Some integrations depend on newer major versions than MassTransit 8.5.10. Review the guide for each one you use: [Marten 9](marten.md), [StackExchange.Redis 3](redis.md), [Microsoft.Data.SqlClient 7](sql-server.md), [Quartz 4](quartz-4.md) and, for test projects, [NUnit 5](nunit-5.md).
 
 ## 1. Replace package references
 
-Replace each `MassTransit*` package with its MessageTransit counterpart. Most IDs replace only the leading `MassTransit`, for example `MassTransit.RabbitMQ` becomes `MessageTransit.RabbitMQ`. The [package ID map](../package-identity.md#package-id-map) lists all 32 packages.
+Replace each `MassTransit*` package with its MessageTransit counterpart. Each ID replaces only the leading `MassTransit`, for example `MassTransit.RabbitMQ` becomes `MessageTransit.RabbitMQ`. [NuGet packages](https://jacobchwastek.github.io/MessageTransit/support/packages/) lists all 32 packages.
 
 ```xml
-<PackageReference Include="MessageTransit" Version="1.0.0-local.1" />
-<PackageReference Include="MessageTransit.RabbitMQ" Version="1.0.0-local.1" />
-<PackageReference Include="MessageTransit.EntityFrameworkCore" Version="1.0.0-local.1" />
+<PackageReference Include="MessageTransit" Version="1.0.0" />
+<PackageReference Include="MessageTransit.RabbitMQ" Version="1.0.0" />
+<PackageReference Include="MessageTransit.EntityFrameworkCore" Version="1.0.0" />
 ```
 
 After restoring, confirm that no MassTransit package remains, including transitive references from your own libraries:
@@ -27,7 +28,9 @@ After restoring, confirm that no MassTransit package remains, including transiti
 dotnet list package --include-transitive | grep -i masstransit
 ```
 
-A MassTransit package that has no entry in the map has no MessageTransit equivalent. Libraries that depend on MassTransit, such as shared contract or plugin packages, must be rebuilt against MessageTransit before the application can use them.
+A MassTransit package whose counterpart is not in that list has no MessageTransit equivalent. `MassTransit.EntityFramework` (EF6) has no counterpart; see the [EF Core guide](entity-framework-core.md). `MassTransit.Templates` (the `dotnet new` templates) has no counterpart either.
+
+Libraries that depend on MassTransit, such as shared contract or plugin packages, must be rebuilt against MessageTransit before the application can use them.
 
 ## 2. Update namespaces and APIs
 
@@ -48,7 +51,7 @@ Every `MassTransit` segment in a namespace or a public identifier becomes `Messa
 | `AddMassTransitForAzureFunctions(...)`, `AddMassTransitEventHub(...)` | `AddMessageTransitForAzureFunctions(...)`, `AddMessageTransitEventHub(...)` |
 | `MassTransitHubLifetimeManager<THub>` (SignalR) | `MessageTransitHubLifetimeManager<THub>` |
 | `MassTransitMongoDbConventions` | `MessageTransitMongoDbConventions` |
-| `MassTransitJsonSerializer`, `MassTransitJsonDeserializer` (Newtonsoft) | `MessageTransitJsonSerializer`, `MessageTransitJsonDeserializer` |
+| `MassTransitJsonSerializer<T>`, `MassTransitAsyncJsonSerializer<T>`, `MassTransitJsonDeserializer<T>` (Kafka) | `MessageTransitJsonSerializer<T>`, `MessageTransitAsyncJsonSerializer<T>`, `MessageTransitJsonDeserializer<T>` |
 | `HostInfo.MassTransitVersion` | `HostInfo.MessageTransitVersion` |
 | `ConfigureMassTransit(...)` in `FutureTestFixture` | `ConfigureMessageTransit(...)` |
 
@@ -143,8 +146,9 @@ The MongoDB class map conventions recognize framework types by the `MessageTrans
 ## Migration checklist
 
 1. Retarget to .NET 10 and replace every MassTransit package with its MessageTransit counterpart at one version.
-2. Rebuild libraries, plugins, and test helpers that reference the framework; confirm no MassTransit package remains transitively.
-3. Rename namespaces and `MassTransit`-bearing APIs; update assembly-qualified names, logging configuration, and removed usage-reporting calls.
-4. Update telemetry subscriptions, dashboards, health check filters, and broker monitoring.
-5. Decide on fresh infrastructure or drain existing work, then verify the resulting broker topology and stores.
-6. Run the application's tests and an end-to-end message flow before switching production traffic.
+2. Apply the [dependency upgrade guides](#before-you-start) for Marten, StackExchange.Redis, Microsoft.Data.SqlClient, Quartz and NUnit that apply to the application.
+3. Rebuild libraries, plugins, and test helpers that reference the framework; confirm no MassTransit package remains transitively.
+4. Rename namespaces and `MassTransit`-bearing APIs; update assembly-qualified names, logging configuration, and removed usage-reporting calls.
+5. Update telemetry subscriptions, dashboards, health check filters, and broker monitoring.
+6. Decide on fresh infrastructure or drain existing work, then verify the resulting broker topology and stores.
+7. Run the application's tests and an end-to-end message flow before switching production traffic.
