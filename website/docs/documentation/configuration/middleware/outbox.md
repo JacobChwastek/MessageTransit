@@ -157,3 +157,56 @@ x.AddConfigureEndpointsCallback((context, name, cfg) =>
     cfg.UseMongoDbOutbox(context);
 });
 ```
+
+## Typed Bus Instances
+
+Calling `UseBusOutbox()` inside `AddMessageTransit<TBus>` (or `AddMessageTransit<TBus, TBusInstance>`) binds the EF Core or MongoDB bus outbox to `TBus`. This works both in hosts that register only typed buses and in hosts that combine a default `IBus` with typed buses.
+
+Outside a consumer of `TBus` (such as a controller, a background service, or a consumer on another bus), inject `Bind<TBus, IPublishEndpoint>` or `Bind<TBus, ISendEndpointProvider>`. Messages published or sent through those scoped endpoints are persisted with the `DbContext` changes or MongoDB transaction and delivered through `TBus` only after the commit succeeds. Injecting `TBus` directly bypasses the outbox and sends to the transport immediately.
+
+**EF Core**
+
+```csharp
+services.AddMessageTransit<IOrdersBus>(x =>
+{
+    x.AddEntityFrameworkOutbox<OrdersDbContext>(o =>
+    {
+        o.UseSqlServer();
+        o.UseBusOutbox();
+    });
+
+    x.UsingRabbitMq((context, cfg) => cfg.ConfigureEndpoints(context));
+});
+```
+
+**MongoDB**
+
+```csharp
+services.AddMessageTransit<IOrdersBus>(x =>
+{
+    x.AddMongoDbOutbox(o =>
+    {
+        o.ClientFactory(provider => provider.GetRequiredService<IMongoClient>());
+        o.DatabaseFactory(provider => provider.GetRequiredService<IMongoDatabase>());
+        o.UseBusOutbox();
+    });
+
+    x.UsingRabbitMq((context, cfg) => cfg.ConfigureEndpoints(context));
+});
+```
+
+### Delivery Services, Options, and Store Ownership
+
+Each bus with a bus outbox gets its own delivery service, options, and wake-up notification:
+
+- **EF Core:** `BusOutboxDeliveryService<TBus, TDbContext>`
+- **MongoDB:** `MongoDbBusOutboxDeliveryService<TBus>`
+- **Options:** `QueryDelay`, `QueryMessageLimit`, `QueryTimeout`, `MessageDeliveryLimit`, and `MessageDeliveryTimeout` configured on a bus outbox apply only to that bus. `services.Configure<OutboxDeliveryServiceOptions>()` applies to the default `IBus` only.
+
+Outbox rows and documents do not record which bus wrote them, so **each outbox store can belong to one bus only**, and each bus can use the bus outbox of one store:
+
+- **EF Core:** give each bus its own `DbContext` type mapped to its own tables (separate database, separate schema with `HasDefaultSchema`, or distinct table names).
+- **MongoDB:** the outbox store is shared across the container, so at most one bus can configure the MongoDB bus outbox.
+- Configuring a second bus for the same `DbContext` type or MongoDB store, or configuring a second outbox store on the same typed bus, throws a `ConfigurationException` during service registration.
+
+For hosts upgrading from an earlier release that had a default bus alongside `UseBusOutbox()` inside `AddMessageTransit<TBus>`, follow the drain-and-upgrade sequence in [Bus outbox on typed bus instances](../../../migration/typed-bus-outbox.md).
