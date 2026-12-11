@@ -52,6 +52,9 @@ on:
       - 'release/**'
       - 'docs/ci.md'
       - 'docs/architecture/dependency-inventory.json'
+      # documentation changes still run the checks that develop and master require
+      - 'docs/migration/**'
+      - 'website/**'
   workflow_dispatch:
   workflow_call:
     inputs:

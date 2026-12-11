@@ -1,0 +1,16 @@
+nav:
+  - index.md
+  - "Introduction": introduction/index.md
+  - quick-starts
+  - documentation
+  - "Migration":
+      - "From MassTransit": migration/namespace-and-wire.md
+      - "Entity Framework 6 to EF Core": migration/entity-framework-core.md
+      - "Marten 9": migration/marten.md
+      - "StackExchange.Redis 3": migration/redis.md
+      - "Microsoft.Data.SqlClient 7": migration/sql-server.md
+      - "Quartz 4": migration/quartz-4.md
+      - "Typed Bus Outbox": migration/typed-bus-outbox.md
+      - "NUnit 5": migration/nunit-5.md
+  - support
+  - about.md

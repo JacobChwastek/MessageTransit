@@ -31,18 +31,32 @@ jobs:
     runs-on: ubuntu-latest
     outputs:
       suites: ${{ steps.list.outputs.suites }}
+      docs_only: ${{ steps.list.outputs.docs_only }}
     steps:
       - name: Check out code
         uses: actions/checkout@v5
         with:
           ref: ${{ inputs.ref || github.sha }}
+          fetch-depth: 0
 
       - name: List suites
         id: list
         shell: python
+        env:
+          BASE_SHA: ${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha || '' }}
         run: |
-          import json, os
+          import json, os, subprocess, sys
           from pathlib import Path
+
+          # A pull request that changes only documentation cannot affect the integrations, so the test job is skipped.
+          # The rule is shared with the release version calculator.
+          sys.path.insert(0, "scripts")
+          from release_version import documentation_only
+          docs_only = False
+          if os.environ["BASE_SHA"]:
+              changed = subprocess.run(["git", "diff", "--name-only", f"{os.environ['BASE_SHA']}...HEAD"],
+                                       check=True, capture_output=True, text=True).stdout.split()
+              docs_only = documentation_only(changed)
 
           # The Cosmos DB emulator needs a trusted certificate and is not executed in CI.
           skipped = {"MessageTransit.Azure.Cosmos.IntegrationTests"}
@@ -52,10 +66,12 @@ jobs:
                          "name": "MessageTransit.RedisIntegration.IntegrationTests (Valkey)", "redis": "valkey"})
           with open(os.environ["GITHUB_OUTPUT"], "a") as output:
               output.write(f"suites={json.dumps(suites)}\n")
+              output.write(f"docs_only={str(docs_only).lower()}\n")
 
   test:
     name: ${{ matrix.suite.name }}
     needs: discover
+    if: needs.discover.outputs.docs_only != 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     strategy:
@@ -83,13 +99,14 @@ jobs:
 
   integration:
     name: Integration
-    needs: test
+    needs: [discover, test]
     if: always()
     runs-on: ubuntu-latest
     steps:
       - name: Require every suite to pass
         env:
           RESULT: ${{ needs.test.result }}
+          DOCS_ONLY: ${{ needs.discover.outputs.docs_only }}
         run: |
-          echo "Integration suites: $RESULT"
-          test "$RESULT" = success
+          echo "Integration suites: $RESULT (documentation only: $DOCS_ONLY)"
+          test "$RESULT" = success || { test "$RESULT" = skipped && test "$DOCS_ONLY" = true; }

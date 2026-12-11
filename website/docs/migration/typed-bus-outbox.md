@@ -1,0 +1,1 @@
+../../../docs/migration/typed-bus-outbox.md

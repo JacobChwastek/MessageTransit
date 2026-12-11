@@ -1,0 +1,17 @@
+title: "Configuration"
+nav:
+  - "Overview": index.md
+  - consumers.md
+  - sagas
+  - transports
+  - middleware
+  - persistence
+  - "Scheduling": scheduling.md
+  - topology
+  - routing-slips
+  - integrations
+  - multibus.md
+  - observability.md
+  - "Obsolete": obsolete.md
+  - "Serialization": serialization.md
+  - test-harness.md
