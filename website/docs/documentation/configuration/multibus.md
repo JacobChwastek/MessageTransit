@@ -176,6 +176,34 @@ services.AddMessageTransit<IThirdBus, ThirdBus>(x =>
 
 This would add a third bus instance, the same as the second, but using the instance class specified. The class is resolved from the container and given `IBusControl`, which must be passed to the base class ensuring that it is properly configured.
 
+## Transactional Bus Outbox
+
+The EF Core and MongoDB bus outbox (`UseBusOutbox()`) can be configured inside `AddMessageTransit<TBus>` (and `AddMessageTransit<TBus, TBusInstance>`). Scoped sends and publishes through `Bind<TBus, IPublishEndpoint>` and `Bind<TBus, ISendEndpointProvider>` are stored with your `DbContext` changes or MongoDB transaction and delivered through `TBus` after the commit.
+
+```csharp
+public interface IOrdersBus :
+    IBus
+{
+}
+
+services.AddDbContext<OrdersDbContext>(options => options.UseSqlServer(connectionString));
+
+services.AddMessageTransit<IOrdersBus>(x =>
+{
+    x.AddEntityFrameworkOutbox<OrdersDbContext>(o =>
+    {
+        o.UseSqlServer();
+        o.UseBusOutbox();
+    });
+
+    x.UsingRabbitMq((context, cfg) => cfg.ConfigureEndpoints(context));
+});
+```
+
+- Only the scoped endpoints (`Bind<TBus, IPublishEndpoint>` and `Bind<TBus, ISendEndpointProvider>`) use the outbox. Calling `Publish` or `Send` directly on the singleton `IOrdersBus` interface sends to the transport immediately and bypasses the outbox.
+- In a host without a default `IBus`, inject `Bind<TBus, IPublishEndpoint>` and `Bind<TBus, ISendEndpointProvider>`; untyped `IPublishEndpoint` and `ISendEndpointProvider` resolve through the default bus.
+- Each outbox store belongs to one bus only. See [Typed Bus Instances](middleware/outbox.md#typed-bus-instances) for EF Core and MongoDB configuration rules, delivery options, and [Bus outbox on typed bus instances](../../migration/typed-bus-outbox.md) for upgrade guidance.
+
 ## Container Registration Details
 
 To support a first class experience with `Microsoft.Extensions.DependencyInjection` MessageTransit registers common interfaces
