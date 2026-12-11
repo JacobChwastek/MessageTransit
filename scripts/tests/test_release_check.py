@@ -39,15 +39,18 @@ class PackageChecks(unittest.TestCase):
         self.path = Path(self.directory.name) / "MessageTransit.1.0.0-dev.1.nupkg"
 
     def package(self, dependencies="", asset="lib/net10.0/MessageTransit.dll", contents=None,
-                repository=f'url="{check.PROJECT_URL}" commit="abc"'):
+                repository=f'url="{check.PROJECT_URL}" commit="abc"', icon=f"<icon>{check.PACKAGE_ICON}</icon>",
+                include_icon=True):
         xml = f'''<package><metadata><id>MessageTransit</id><version>1.0.0-dev.1</version>
 <authors>Jacob Chwastek</authors><license type="expression">Apache-2.0</license>
-<projectUrl>{check.PROJECT_URL}</projectUrl><readme>NuGet.README.md</readme>
+<projectUrl>{check.PROJECT_URL}</projectUrl>{icon}<readme>NuGet.README.md</readme>
 <repository type="git" {repository}/>{dependencies}</metadata></package>'''
         with zipfile.ZipFile(self.path, "w") as archive:
             archive.writestr("MessageTransit.nuspec", xml)
             for name in check.REQUIRED_FILES:
                 archive.writestr(name, (check.ROOT / name).read_bytes() if contents is None else contents)
+            if include_icon:
+                archive.writestr(check.PACKAGE_ICON, check.PACKAGE_ICON_PATH.read_bytes() if contents is None else contents)
             archive.writestr(asset, b"test assembly")
         failures = []
         result = check.inspect_package(self.path, "1.0.0-dev.1", "abc", ["MessageTransit", "MessageTransit.Abstractions"], failures)
@@ -80,6 +83,13 @@ class PackageChecks(unittest.TestCase):
     def test_empty_notice_is_rejected(self):
         _, failures = self.package(contents=b"")
         self.assertTrue(any("NOTICE" in failure for failure in failures), failures)
+
+    def test_missing_or_deprecated_icon_is_rejected(self):
+        _, failures = self.package(icon="", include_icon=False)
+        self.assertTrue(any("icon is '', expected" in failure for failure in failures), failures)
+        self.assertTrue(any(f"missing {check.PACKAGE_ICON}" in failure for failure in failures), failures)
+        _, failures = self.package(icon=f"<icon>{check.PACKAGE_ICON}</icon><iconUrl>https://example.test/icon.png</iconUrl>")
+        self.assertTrue(any("declares deprecated iconUrl" in failure for failure in failures), failures)
 
     def test_flat_lowercase_dependency_cannot_bypass_held_check(self):
         _, failures = self.package('<dependencies><dependency id="messagetransit.Held" version="1.0.0-dev.1"/></dependencies>')

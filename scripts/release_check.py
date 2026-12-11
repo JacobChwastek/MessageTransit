@@ -28,6 +28,8 @@ PROJECT_URL = "https://github.com/JacobChwastek/MessageTransit"
 REPOSITORY_URLS = (PROJECT_URL, PROJECT_URL + ".git")
 REQUIRED_AUTHOR = "Jacob Chwastek"
 LICENSES = {"Apache-2.0", "Apache-2.0 AND MIT"}
+PACKAGE_ICON = "messagetransit-icon.png"
+PACKAGE_ICON_PATH = ROOT / "assets" / "brand" / PACKAGE_ICON
 REQUIRED_FILES = ("LICENSE", "NOTICE", "COPYRIGHT", "NuGet.README.md")
 TARGET_FRAMEWORK = "net10.0"
 # files that credit the upstream project by name
@@ -145,13 +147,20 @@ def inspect_package(path, version, commit, publish, failures):
             problems.append(f"license is '{text('license')}'")
         if text("projectUrl") != PROJECT_URL:
             problems.append(f"projectUrl is '{text('projectUrl')}'")
-        if child(metadata, "icon") is not None or child(metadata, "iconUrl") is not None:
-            problems.append("declares an icon")
+        if text("icon") != PACKAGE_ICON:
+            problems.append(f"icon is '{text('icon')}', expected '{PACKAGE_ICON}'")
+        if child(metadata, "iconUrl") is not None:
+            problems.append("declares deprecated iconUrl")
         if text("readme") != "NuGet.README.md":
             problems.append(f"readme is '{text('readme')}'")
         repository = child(metadata, "repository")
         if repository is None or repository.get("url") not in REPOSITORY_URLS or repository.get("commit") != commit:
             problems.append(f"repository is {None if repository is None else repository.attrib}")
+
+        if PACKAGE_ICON not in names:
+            problems.append(f"missing {PACKAGE_ICON}")
+        elif archive.read(PACKAGE_ICON) != PACKAGE_ICON_PATH.read_bytes():
+            problems.append(f"{PACKAGE_ICON} differs from the checkout file")
 
         for required in REQUIRED_FILES + (("THIRD-PARTY-NOTICES",) if "MIT" in text("license") else ()):
             if required not in names:

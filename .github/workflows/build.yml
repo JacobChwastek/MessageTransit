@@ -23,6 +23,7 @@ on:
       - '.github/**'
       - 'scripts/**'
       - 'release/**'
+      - 'assets/brand/**'
       - 'docs/ci.md'
       - 'docs/architecture/dependency-inventory.json'
     branches:
@@ -50,6 +51,7 @@ on:
       - '.github/**'
       - 'scripts/**'
       - 'release/**'
+      - 'assets/brand/**'
       - 'docs/ci.md'
       - 'docs/architecture/dependency-inventory.json'
       # documentation changes still run the checks that develop and master require
