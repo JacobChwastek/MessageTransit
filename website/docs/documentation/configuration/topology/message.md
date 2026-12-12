@@ -1,0 +1,149 @@
+# Message Topology
+
+Message types are extensively leveraged in MessageTransit, so making it easy to configure how those message types are used by topology seemed obvious.
+
+## Entity Name Formatters
+
+### Message Type
+
+MessageTransit has built-in defaults for naming messaging entities (these are things like exchanges, topics, etc.). The defaults can be overridden as well. For instance, to change the topic name used by a message, just do it!
+
+```csharp
+services.AddMessageTransit(x =>
+{
+    x.UsingRabbitMq((context, cfg) =>
+    {
+        cfg.Message<OrderSubmitted>(x =>
+        {
+            x.SetEntityName("omg-we-got-one");
+        });
+    });
+});
+```
+
+It's also possible to create a message-specific entity name formatter, by implementing `IMessageEntityNameFormatter<T>` and specifying it during configuration.
+
+```csharp
+class FancyNameFormatter<T> :
+    IMessageEntityNameFormatter<T>
+    where T : class
+{
+    public string FormatEntityName()
+    {
+        // seriously, please don't do this, like, ever.
+        return typeof(T).Name;
+    }
+}
+```
+
+```csharp
+services.AddMessageTransit(x =>
+{
+    x.UsingRabbitMq((context, cfg) =>
+    {
+        cfg.Message<OrderSubmitted>(x =>
+        {
+            x.SetEntityNameFormatter(new FancyNameFormatter<OrderSubmitted>());
+        });
+    });
+});
+```
+
+It's also possible to replace the entity name formatter for the entire topology.
+
+```csharp
+class FancyNameFormatter :
+    IEntityNameFormatter
+{
+    readonly IEntityNameFormatter _original;
+
+    public FancyNameFormatter(IEntityNameFormatter original)
+    {
+        _original = original;
+    }
+
+    public string FormatEntityName<T>()
+    {
+        if (typeof(T) == typeof(OrderSubmitted))
+            return "we-got-one";
+
+        return _original.FormatEntityName<T>();
+    }
+}
+```
+
+```csharp
+services.AddMessageTransit(x =>
+{
+    x.UsingRabbitMq((context, cfg) =>
+    {
+        cfg.MessageTopology.SetEntityNameFormatter(new FancyNameFormatter(cfg.MessageTopology.EntityNameFormatter));
+    });
+});
+```
+
+## Attributes
+
+### EntityName
+
+_EntityName_ is an optional attribute used to override the default entity name for a message type. If present, the entity name will be used when creating the topic or exchange for the message.
+
+```csharp
+[EntityName("order-submitted")]
+public record LegacyOrderSubmittedEvent
+{
+}
+```
+
+### ConfigureConsumeTopology
+
+_ConfigureConsumeTopology_ is an optional attribute that may be specified on a message type to indicate whether the topic or exchange for the message type should be created and subscribed to the queue when consumed on a receive endpoint.
+
+```csharp
+[ConfigureConsumeTopology(false)]
+public record DeleteRecord
+{
+}
+```
+
+### ExcludeFromTopology
+
+_ExcludeFromTopology_ is an optional attribute that may be specified on a message type to indicate whether the topic or exchange for the message type should be created when publishing an implementing type or sub-type. In the example below, publishing the `ReformatHardDrive` command would not create the `ICommand` topic or exchange on the message broker.
+
+```csharp
+[ExcludeFromTopology]
+public interface ICommand
+{
+}
+
+public record ReformatHardDrive :
+    ICommand
+{
+}
+```
+
+As an alternative to using the `ExcludeFromTopology` attribute, configure the publish topology during bus configuration.
+
+```csharp
+x.UsingRabbitMq((context,cfg) =>
+{
+    cfg.Publish<ICommand>(p => p.Exclude = true);
+});
+
+```
+
+### ExcludeFromImplementedTypes
+
+_ExcludeFromImplementedTypes_ is an optional attribute that may be specified on a base message type to prevent scope filters being created for the message type.
+
+```csharp
+[ExcludeFromImplementedTypes]
+public interface ICommand
+{
+}
+
+public record ReformatHardDrive :
+    ICommand
+{
+}
+```
