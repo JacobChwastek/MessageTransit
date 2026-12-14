@@ -1,6 +1,6 @@
 # MessageTransit
 
-MessageTransit is an open-source framework for .NET applications that communicate through messages. It provides consumers, sagas and state machines, transport integrations, scheduling, and a test harness.
+MessageTransit is an open-source framework for .NET applications that communicate through messages. It provides consumers, sagas and state machines, transport integrations, scheduling, and a test harness. Full guides and API references are published on the [MessageTransit documentation site](https://jacobchwastek.github.io/MessageTransit/).
 
 This repository is an independently maintained fork of [MassTransit v8.5.10](https://github.com/MassTransit/MassTransit/tree/v8.5.10). MessageTransit has its own namespaces, assembly names, signing key, and package IDs. Migrating an application requires source changes and a review of message and stored-data compatibility; see [namespace and wire migration](docs/migration/namespace-and-wire.md).
 
