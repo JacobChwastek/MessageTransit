@@ -1,6 +1,6 @@
 # MessageTransit
 
-MessageTransit provides message-based application components for .NET: consumers, sagas and state machines, transport integrations, scheduling, and a test harness.
+MessageTransit provides message-based application components for .NET: consumers, sagas and state machines, transport integrations, scheduling, and a test harness. Full guides and references are published on the [MessageTransit documentation site](https://jacobchwastek.github.io/MessageTransit/).
 
 This is an independently maintained fork of [MassTransit v8.5.10](https://github.com/MassTransit/MassTransit/tree/v8.5.10). It uses MessageTransit namespaces, assembly identities, a distinct signing key, and package IDs. Existing applications must follow the [namespace and wire migration guide](https://github.com/JacobChwastek/MessageTransit/blob/develop/docs/migration/namespace-and-wire.md) before adopting the fork.
 
