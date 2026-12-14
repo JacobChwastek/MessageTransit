@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 96" width="420" height="96" role="img" aria-label="MessageTransit">
+  <g transform="translate(4 4) scale(0.6875)">
+    <path d="M 60.50 13.30 A 13.00 13.00 0 0 0 54.81 16.62 L 34.01 37.42 L 60.50 63.90 Z" fill="#FFFFFF"/>
+    <path d="M 29.42 42.01 L 16.62 54.81 A 13.00 13.00 0 0 0 16.62 73.19 L 18.42 74.99 L 40.40 53.00 Z" fill="#FFFFFF"/>
+    <path d="M 45.00 57.60 L 23.01 79.58 L 54.81 111.38 A 13.00 13.00 0 0 0 60.50 114.70 L 60.50 73.10 Z" fill="#FFFFFF"/>
+    <path d="M 67.50 13.30 A 13.00 13.00 0 0 1 73.19 16.62 L 111.38 54.81 A 13.00 13.00 0 0 1 111.38 73.19 L 73.19 111.38 A 13.00 13.00 0 0 1 67.50 114.70 L 67.50 87.00 L 90.50 64.00 L 67.50 41.00 Z" fill="#F2A33A"/>
+  </g>
+  <text x="104" y="61" font-family="'Inter', 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="40" font-weight="700" letter-spacing="-0.8" fill="#FFFFFF">Message<tspan fill="#F2A33A">Transit</tspan></text>
+</svg>

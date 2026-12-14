@@ -41,6 +41,10 @@ sw.*
 .env
 .output
 
+# Documentation site build output and local Python environment
+/website/site/
+/website/.venv/
+
 # Local documentation, graph analysis, and workflow artifacts
 /docs/*
 !/docs/README.md

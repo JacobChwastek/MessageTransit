@@ -1,0 +1,11 @@
+title: "Patterns"
+nav:
+  - "Overview": index.md
+  - saga
+  - routing-slips
+  - claim-check.md
+  - durable-futures.md
+  - in-memory-outbox.md
+  - transactional-outbox.md
+  - newid.md
+  - job-consumers.md

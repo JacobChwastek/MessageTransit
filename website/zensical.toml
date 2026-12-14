@@ -1,0 +1,76 @@
+[project]
+site_url = "https://jacobchwastek.github.io/MessageTransit/"
+site_name = "MessageTransit"
+site_description = "Messaging framework for .NET"
+copyright = "MessageTransit is based on MassTransit by Chris Patterson. This documentation is adapted from the MassTransit documentation and has been modified for MessageTransit. Apache License 2.0."
+extra_css = ["stylesheets/extra.css"]
+
+# Broken links and anchors are reported; `zensical build --strict` turns them into errors.
+[project.validation]
+invalid_links = true
+invalid_link_anchors = true
+
+# Navigation order and titles come from the .nav.yml file in each folder.
+[project.plugins.awesome-nav]
+
+[project.theme]
+custom_dir = "overrides"
+logo = "assets/brand/logo-badge.svg"
+favicon = "assets/brand/favicon-32x32.png"
+language = "en"
+# Use system fonts so the site makes no requests to third-party font services.
+font = false
+# navigation.indexes is left out on purpose: with it, clicking a section in the navigation opens the
+# section's overview page instead of only expanding it, so the page jumps to the top.
+features = [
+  "content.code.copy",
+  "content.code.select",
+  "content.tabs.link",
+  "content.tooltips",
+  "navigation.footer",
+  "navigation.instant",
+  "navigation.instant.prefetch",
+  "navigation.path",
+  "navigation.sections",
+  "navigation.top",
+  "navigation.tracking",
+  "search.highlight",
+]
+
+[[project.theme.palette]]
+media = "(prefers-color-scheme)"
+toggle.icon = "lucide/sun-moon"
+toggle.name = "Switch to light mode"
+
+[[project.theme.palette]]
+media = "(prefers-color-scheme: light)"
+scheme = "default"
+toggle.icon = "lucide/sun"
+toggle.name = "Switch to dark mode"
+
+[[project.theme.palette]]
+media = "(prefers-color-scheme: dark)"
+scheme = "slate"
+toggle.icon = "lucide/moon"
+toggle.name = "Switch to system preference"
+
+[project.markdown_extensions]
+abbr = {}
+admonition = {}
+attr_list = {}
+def_list = {}
+footnotes = {}
+md_in_html = {}
+toc.permalink = true
+pymdownx.betterem = {}
+pymdownx.details = {}
+pymdownx.highlight.anchor_linenums = true
+pymdownx.highlight.line_spans = "__span"
+pymdownx.highlight.pygments_lang_class = true
+pymdownx.inlinehilite = {}
+pymdownx.magiclink = {}
+# Render GitHub alerts (> [!NOTE], > [!WARNING], ...) as admonitions.
+pymdownx.quotes.callouts = true
+pymdownx.superfences = {}
+pymdownx.tabbed.alternate_style = true
+pymdownx.tasklist.custom_checkbox = true

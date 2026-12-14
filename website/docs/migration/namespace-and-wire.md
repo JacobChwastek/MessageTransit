@@ -1,0 +1,1 @@
+../../../docs/migration/namespace-and-wire.md

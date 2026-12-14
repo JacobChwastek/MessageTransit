@@ -2,6 +2,8 @@
 
 The [release workflow](../.github/workflows/release.yml) builds and inspects candidate packages from `master`. Publishing requires successful build, unit and integration checks for the candidate commit, followed by approval in the protected `nuget-org` environment. Development merges target `develop`; a separate pull request promotes release-ready changes to `master`. Every merge to `master` publishes a new stable version, and every push to a pull request into `master` publishes a preview of that version to GitHub Packages. Other branch and pull request builds do not publish packages.
 
+Documentation site changes do not start a release on their own. When everything changed since the latest release is under `website/` or `docs/migration/`, the calculator reports nothing to release, so the candidate job builds no packages, no preview is published, and the required checks still pass. Documentation commits are included in the next release that also changes other files. An explicit `bump` or `version` on a manual run still releases.
+
 ## Versions
 
 All packages in a release share one [semantic version](https://semver.org/). Versions are calculated, never edited by hand. Stable is the default release channel, so the first merge to `master` publishes **`1.0.0`**. Builds without an explicit version produce `1.0.0-dev` packages for local use.
@@ -37,6 +39,7 @@ Candidate validation includes:
 - a clean .NET 10 consumer that checks the complete package set can be installed together;
 - a NuGet audit of every consumer's resolved package graph, which fails on high or critical advisories and when advisory data is unavailable; consumers accept only the repository's suppressed advisories whose review date has not passed, and the report lists each with its reason and review date;
 - minimally referenced consumers that exercise core messaging, both alternative serializers, EF Core persistence, and RabbitMQ against a broker started with Docker, so direct references do not hide missing transitive dependencies;
+- an NUnit test project that references only the packaged `MessageTransit.TestFramework`, runs a passing in-memory harness test, and checks that a deliberately failing awaited async assertion fails the test run;
 - the full source build and test matrix described in the [CI coverage guide](ci.md), including both Linux and Windows build/unit lanes and the provisioned service suites.
 
 Package-only consumers and tests built with project references provide complementary evidence. The inspection report identifies the scenarios actually executed. A successful build of an integration is not evidence that its runtime scenario passed.

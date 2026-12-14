@@ -12,6 +12,9 @@ ROOT = Path(__file__).resolve().parents[1]
 TAG_PREFIX = 'messagetransit-v'
 VERSION = re.compile(r'^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)(?:-preview\.([1-9]\d*))?$')
 RELEASE_AS = re.compile(r'^Release-As:[ \t]*(\S+)[ \t]*$', re.MULTILINE)
+# documentation site changes never alter the packages, so they do not start a release on their own;
+# the integration workflow imports documentation_only to apply the same rule
+DOCUMENTATION_PREFIXES = ('website/', 'docs/migration/')
 
 
 def parse_version(text):
@@ -123,6 +126,15 @@ def messages_since(version):
     return [message.strip() for message in git('log', '--format=%B%x00', revision_range).split('\0') if message.strip()]
 
 
+def documentation_only(paths):
+    """True when there are changes and every changed path is documentation."""
+    return bool(paths) and all(path.startswith(DOCUMENTATION_PREFIXES) for path in paths)
+
+
+def changed_since(version):
+    return git('diff', '--name-only', f'{TAG_PREFIX}{version}..HEAD').split()
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--channel', choices=('preview', 'stable'), default='stable')
@@ -135,12 +147,21 @@ def main():
     tags = git('tag', '--merged', 'HEAD', '--list', f'{TAG_PREFIX}*').split()
     versions = [tag.removeprefix(TAG_PREFIX) for tag in tags]
     stable = latest_stable(versions)
-    version, release = choose_version(versions, messages_since(latest_version(versions)), args.channel, args.bump, args.version,
-                                      messages_since(stable) if stable else None)
+    previous = latest_version(versions)
+    baseline = stable if args.channel == 'stable' else previous
+    # an automatic run releases nothing when only documentation changed since this channel's baseline;
+    # an explicit bump or version still releases, and promoting an unreleased preview series to stable still releases
+    docs_only = bool(baseline) and args.bump == 'auto' and not args.version and documentation_only(changed_since(baseline))
+    if docs_only:
+        version, release = baseline, False
+    else:
+        version, release = choose_version(versions, messages_since(previous), args.channel, args.bump, args.version,
+                                          messages_since(stable) if stable else None)
     if release and args.preview_number is not None:
         version = pull_request_preview(version, args.preview_number)
     commit = git('rev-parse', 'HEAD')
-    print(f'{version} ({"candidate" if release else "nothing to release"})')
+    reason = 'documentation only, nothing to release' if docs_only else 'nothing to release'
+    print(f'{version} ({"candidate" if release else reason})')
     if 'GITHUB_OUTPUT' in os.environ:
         with open(os.environ['GITHUB_OUTPUT'], 'a', encoding='utf-8') as output:
             output.write(f'version={version}\nrelease={str(release).lower()}\ncommit={commit}\n')

@@ -2,7 +2,7 @@ namespace MessageTransit.Tests;
 
 using System;
 using System.Collections.Generic;
-using System.Diagnostics.Metrics;
+using System.Linq;
 using System.Threading.Tasks;
 using MessageTransit.Testing;
 using Microsoft.Extensions.DependencyInjection;
@@ -16,7 +16,7 @@ using TestFramework.Messages;
 
 
 [TestFixture]
-[Explicit]
+[NonParallelizable]
 public class ConsumeMetrics_Specs
 {
     [Test]
@@ -39,7 +39,7 @@ public class ConsumeMetrics_Specs
 
         var instrumentationOptions = provider.GetRequiredService<IOptions<InstrumentationOptions>>();
 
-        using MetricCollector<long> collector = GetMetricCollector<long>(provider, instrumentationOptions.Value.ConsumeTotal);
+        using MetricCollector<long> collector = GetMetricCollector<long>(instrumentationOptions.Value.ConsumeTotal);
 
         await testHarness.Bus.Publish(new PingMessage());
 
@@ -66,12 +66,14 @@ public class ConsumeMetrics_Specs
 
         var instrumentationOptions = provider.GetRequiredService<IOptions<InstrumentationOptions>>();
 
-        using MetricCollector<long> totalCollector = GetMetricCollector<long>(provider, instrumentationOptions.Value.ConsumeTotal);
-        using MetricCollector<long> faultCollector = GetMetricCollector<long>(provider, instrumentationOptions.Value.ConsumeFaultTotal);
+        using MetricCollector<long> totalCollector = GetMetricCollector<long>(instrumentationOptions.Value.ConsumeTotal);
+        using MetricCollector<long> faultCollector = GetMetricCollector<long>(instrumentationOptions.Value.ConsumeFaultTotal);
 
         await testHarness.Bus.Publish(new PingMessage());
 
         Assert.That(await testHarness.Consumed.Any<PingMessage>(), Is.True);
+
+        await faultCollector.WaitForMeasurementsAsync(1, testHarness.CancellationToken);
 
         IReadOnlyList<CollectedMeasurement<long>> metrics = totalCollector.GetMeasurementSnapshot();
         IReadOnlyList<CollectedMeasurement<long>> faults = faultCollector.GetMeasurementSnapshot();
@@ -109,9 +111,9 @@ public class ConsumeMetrics_Specs
 
         var instrumentationOptions = provider.GetRequiredService<IOptions<InstrumentationOptions>>();
 
-        using MetricCollector<long> totalCollector = GetMetricCollector<long>(provider, instrumentationOptions.Value.ConsumeTotal);
-        using MetricCollector<double> durationCollector = GetMetricCollector<double>(provider, instrumentationOptions.Value.ConsumeDuration);
-        using MetricCollector<long> inProgressCollector = GetMetricCollector<long>(provider, instrumentationOptions.Value.ConsumerInProgress);
+        using MetricCollector<long> totalCollector = GetMetricCollector<long>(instrumentationOptions.Value.ConsumeTotal);
+        using MetricCollector<double> durationCollector = GetMetricCollector<double>(instrumentationOptions.Value.ConsumeDuration);
+        using MetricCollector<long> inProgressCollector = GetMetricCollector<long>(instrumentationOptions.Value.ConsumerInProgress);
 
         await testHarness.Bus.Publish(new PingMessage());
 
@@ -119,13 +121,17 @@ public class ConsumeMetrics_Specs
 
         IReadOnlyList<CollectedMeasurement<long>> inProgress = inProgressCollector.GetMeasurementSnapshot();
 
-        foreach (CollectedMeasurement<long> metric in inProgress)
-            Assert.That(metric.Value, Is.EqualTo(1));
+        Assert.That(inProgress.Select(metric => metric.Value), Is.EqualTo(new[] { 1L }));
+
+        // The duration instrument records whole milliseconds, so exercise a measurable consumer duration.
+        await Task.Delay(TimeSpan.FromMilliseconds(10), testHarness.CancellationToken);
 
         var completed = provider.GetRequiredService<TaskCompletionSource<bool>>();
         completed.TrySetResult(true);
 
         Assert.That(await testHarness.Consumed.Any<PingMessage>(), Is.True);
+
+        await durationCollector.WaitForMeasurementsAsync(1, testHarness.CancellationToken);
 
         IReadOnlyList<CollectedMeasurement<long>> metrics = totalCollector.GetMeasurementSnapshot();
         inProgress = inProgressCollector.GetMeasurementSnapshot();
@@ -136,7 +142,7 @@ public class ConsumeMetrics_Specs
         {
             Assert.That(metrics, Has.Count.EqualTo(1));
             Assert.That(duration, Has.Count.EqualTo(1));
-            Assert.That(inProgress, Has.Count.EqualTo(2));
+            Assert.That(inProgress.Select(metric => metric.Value), Is.EqualTo(new[] { 1L, -1L }));
         });
 
         foreach (CollectedMeasurement<long> metric in metrics)
@@ -149,8 +155,7 @@ public class ConsumeMetrics_Specs
     const string TagName = "custom-metric-name";
 
 
-    class PingConsumer :
-        IConsumer<PingMessage>
+    class PingConsumer : IConsumer<PingMessage>
     {
         readonly TaskCompletionSource<bool> _completed;
         readonly TaskCompletionSource<ConsumeContext<PingMessage>> _ready;
@@ -169,8 +174,7 @@ public class ConsumeMetrics_Specs
     }
 
 
-    class MetricsFilter :
-        IFilter<ConsumeContext>
+    class MetricsFilter : IFilter<ConsumeContext>
     {
         public Task Send(ConsumeContext context, IPipe<ConsumeContext> next)
         {
@@ -186,8 +190,8 @@ public class ConsumeMetrics_Specs
 
     protected static ServiceCollection CreateServiceCollection()
     {
+        // Instrumentation is process-wide, so its meter must outlive each test's service provider.
         var collection = new ServiceCollection();
-        collection.AddMetrics();
         collection.AddOpenTelemetry()
             .WithMetrics(builder => builder
                 .AddMeter(InstrumentationOptions.MeterName)
@@ -195,10 +199,9 @@ public class ConsumeMetrics_Specs
         return collection;
     }
 
-    protected static MetricCollector<T> GetMetricCollector<T>(IServiceProvider provider, string instrumentation)
+    protected static MetricCollector<T> GetMetricCollector<T>(string instrumentation)
         where T : struct
     {
-        var meterFactory = provider.GetRequiredService<IMeterFactory>();
-        return new MetricCollector<T>(meterFactory, InstrumentationOptions.MeterName, instrumentation);
+        return new MetricCollector<T>(null, InstrumentationOptions.MeterName, instrumentation);
     }
 }

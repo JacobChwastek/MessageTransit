@@ -20,6 +20,7 @@
   </PropertyGroup>
 
   <PropertyGroup>
+    <PackageIcon>messagetransit-icon.png</PackageIcon>
     <PackageReadmeFile>NuGet.README.md</PackageReadmeFile>
     <PackageLicenseExpression>Apache-2.0</PackageLicenseExpression>
     <PackageProjectUrl>https://github.com/JacobChwastek/MessageTransit</PackageProjectUrl>
@@ -31,6 +32,7 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <None Include="$(MSBuildThisFileDirectory)../assets/brand/messagetransit-icon.png" Pack="true" Visible="false" PackagePath=""/>
     <None Include="$(MSBuildThisFileDirectory)../NuGet.README.md" Pack="true" Visible="false" PackagePath=""/>
     <None Include="$(MSBuildThisFileDirectory)../LICENSE" Pack="true" Visible="false" PackagePath=""/>
     <None Include="$(MSBuildThisFileDirectory)../NOTICE" Pack="true" Visible="false" PackagePath=""/>

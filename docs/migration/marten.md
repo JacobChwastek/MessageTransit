@@ -17,8 +17,8 @@ Marten's [migration guide](https://martendb.io/migration-guide.html#key-changes-
 | An injected `IDocumentSession` is a lightweight session by default. | The saga repository opens its own dirty-tracked sessions and is not affected. | Only application code that relies on an identity map needs `.UseIdentitySessions()`. |
 | Synchronous data access and .NET 8 support are removed; JasperFx moves to 2.x and Weasel to 9.x. | The repository uses asynchronous calls only and targets .NET 10. | Upgrade any direct `JasperFx` or `Weasel` references together with Marten. |
 
-Marten 9 requires Npgsql 9.0.4 or later. An application that also references `MessageTransit.SqlTransport.PostgreSql` or the Npgsql EF Core provider resolves Npgsql 10.
+Marten 9 requires Npgsql 9.0.4 or later. An application that also references `MessageTransit.SqlTransport.PostgreSQL` or the Npgsql EF Core provider resolves Npgsql 10.
 
 ## Regression coverage
 
-The [Marten integration tests](../../tests/MessageTransit.MartenIntegration.Tests) run against PostgreSQL and cover saga initiation, correlation by ID and by query, observed and concurrent updates, container registration, multiple saga types, rejection of a stale update, discarding changes when a saga faults, and a dictionary key containing a quote that must not match other sagas.
+The [Marten integration tests](https://github.com/JacobChwastek/MessageTransit/tree/master/tests/MessageTransit.MartenIntegration.Tests) run against PostgreSQL and cover saga initiation, correlation by ID and by query, observed and concurrent updates, container registration, multiple saga types, rejection of a stale update, discarding changes when a saga faults, and a dictionary key containing a quote that must not match other sagas.

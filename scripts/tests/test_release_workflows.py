@@ -56,6 +56,28 @@ class WorkflowTests(unittest.TestCase):
                 self.assertIn('docs/architecture/dependency-inventory.json', paths)
                 self.assertEqual([], [name for name in inputs if not any(fnmatch.fnmatch(name, path) for path in paths)])
 
+    def test_documentation_only_changes_keep_required_checks_reporting(self):
+        build = (ROOT / '.github/workflows/build.yml').read_text()
+        # required checks apply to pull requests, so documentation pushes do not need the full build
+        self.assertIn('website/**', workflow_paths(build, 'pull_request'))
+        self.assertIn('docs/migration/**', workflow_paths(build, 'pull_request'))
+        self.assertNotIn('website/**', workflow_paths(build, 'push'))
+        integration = (ROOT / '.github/workflows/integration.yml').read_text()
+        # the matrix keeps its suites so the job is skipped by its condition, never by an empty matrix
+        self.assertIn("if: needs.discover.outputs.docs_only != 'true'", integration)
+        self.assertNotIn('suites = []', integration)
+        self.assertIn('from release_version import documentation_only', integration)
+        self.assertIn('test "$RESULT" = success || { test "$RESULT" = skipped && test "$DOCS_ONLY" = true; }', integration)
+
+    def test_documentation_site_deploys_only_from_master_after_a_strict_build(self):
+        docs = (ROOT / '.github/workflows/docs.yml').read_text()
+        self.assertIn('zensical build --clean --strict', docs)
+        self.assertIn('python3 scripts/check_docs.py website/docs', docs)
+        deploy = docs[docs.index('\n  deploy:\n'):]
+        self.assertIn("if: github.event_name != 'pull_request' && github.ref == 'refs/heads/master'", deploy)
+        self.assertIn('pages: write', deploy)
+        self.assertNotIn('pages: write', docs[:docs.index('\n  deploy:\n')])
+
     def test_reusable_checks_take_explicit_candidate_commit(self):
         for name in ('build', 'integration'):
             with self.subTest(name=name):

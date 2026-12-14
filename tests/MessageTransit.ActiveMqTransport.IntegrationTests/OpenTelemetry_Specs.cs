@@ -1,12 +1,10 @@
 namespace MessageTransit.ActiveMqTransport.Tests
 {
-    using System.Diagnostics;
     using System.Threading.Tasks;
     using HarnessContracts;
     using Logging;
     using Microsoft.Extensions.DependencyInjection;
     using NUnit.Framework;
-    using OpenTelemetry;
     using OpenTelemetry.Resources;
     using OpenTelemetry.Trace;
     using Testing;
@@ -37,32 +35,13 @@ namespace MessageTransit.ActiveMqTransport.Tests
     public class OpenTelemetry_Specs
     {
         [Test]
-        public async Task Should_report_telemetry_to_jaeger()
+        public async Task Should_export_telemetry_over_otlp()
         {
             var services = new ServiceCollection();
             services.AddOpenTelemetry()
                 .WithTracing(t => t.SetResourceBuilder(ResourceBuilder.CreateDefault().AddService("order-api"))
                     .AddSource(DiagnosticHeaders.DefaultListenerName)
-                    .AddJaegerExporter(o =>
-                    {
-                        o.AgentHost = "localhost";
-                        o.AgentPort = 6831;
-
-                        // Examples for the rest of the options, defaults unless otherwise specified
-                        // Omitting Process Tags example as Resource API is recommended for additional tags
-                        o.MaxPayloadSizeInBytes = 4096;
-
-                        // Using Batch Exporter (which is default)
-                        // The other option is ExportProcessorType.Simple
-                        o.ExportProcessorType = ExportProcessorType.Batch;
-                        o.BatchExportProcessorOptions = new BatchExportProcessorOptions<Activity>
-                        {
-                            MaxQueueSize = 2048,
-                            ScheduledDelayMilliseconds = 5000,
-                            ExporterTimeoutMilliseconds = 30000,
-                            MaxExportBatchSize = 512
-                        };
-                    }));
+                    .AddOtlpExporter());
 
             await using var provider = services
                 .AddMessageTransitTestHarness(x =>
@@ -97,8 +76,7 @@ namespace MessageTransit.ActiveMqTransport.Tests
         }
 
 
-        class MonitoredSubmitOrderConsumer :
-            IConsumer<SubmitOrder>
+        class MonitoredSubmitOrderConsumer : IConsumer<SubmitOrder>
         {
             public Task Consume(ConsumeContext<SubmitOrder> context)
             {
