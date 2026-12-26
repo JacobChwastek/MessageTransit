@@ -1,6 +1,6 @@
 # MessageTransit documentation
 
-Start with the repository [README](../README.md) for requirements, the package family, and a getting-started example.
+Browse the published guides on the [MessageTransit documentation site](https://jacobchwastek.github.io/MessageTransit/), or start with the repository [README](../README.md) for requirements, the package family, and a getting-started example.
 
 ## Migrating applications
 
