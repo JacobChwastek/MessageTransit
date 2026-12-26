@@ -800,6 +800,7 @@ public class Using_the_bus_outbox_on_a_typed_bus
 
             Assert.That(await TypedBusOutbox.CountDeliveredOutboxes(provider), Is.EqualTo(1),
                 "The delivery service did not commit the outbox it had delivered when it was stopped");
+            Assert.That(await TypedBusOutbox.CountOutboxMessages(provider), Is.Zero, "The delivery service did not remove the message it had delivered");
 
             // a transaction left open by the delivery service would block this write until the server expires the transaction
             await TypedBusOutbox.ClearOutbox(provider).WaitAsync(TypedBusOutbox.PositiveWait);

@@ -133,6 +133,8 @@ x.AddMongoDbOutbox(o =>
 });
 ```
 
+On a new database, create `outbox.states` and `outbox.messages` before starting concurrent bus outbox transactions. Otherwise the first transactions can race to create the collections and fail with a write conflict. If you use a custom collection name formatter, use the names it supplies.
+
 To configure the transactional outbox for a specific consumer, use a consumer definition:
 
 ```csharp

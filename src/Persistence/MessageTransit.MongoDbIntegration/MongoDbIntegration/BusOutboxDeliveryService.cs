@@ -306,7 +306,8 @@ public class BusOutboxDeliveryService : BackgroundService
                     break;
                 }
 
-                await messageCollection.DeleteOne(Builders<OutboxMessage>.Filter.Eq(x => x.MessageId, message.MessageId), cancellationToken)
+                // another outbox may hold a message with the same MessageId
+                await messageCollection.DeleteOne(builder.Eq(x => x.Id, message.Id) & builder.Eq(x => x.OutboxId, message.OutboxId), cancellationToken)
                     .ConfigureAwait(false);
 
                 messageCount++;

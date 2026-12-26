@@ -42,6 +42,12 @@ public class Using_the_bus_outbox
             })
             .BuildServiceProvider(true);
 
+        // Concurrent first writes would race to create the collections in separate transactions.
+        var states = provider.GetRequiredService<IMongoCollection<OutboxState>>();
+        var messages = provider.GetRequiredService<IMongoCollection<OutboxMessage>>();
+        await states.Database.CreateCollectionAsync(states.CollectionNamespace.CollectionName);
+        await messages.Database.CreateCollectionAsync(messages.CollectionNamespace.CollectionName);
+
         var harness = provider.GetTestHarness();
 
         await harness.Start();
