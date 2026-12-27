@@ -44,6 +44,7 @@ public class ConnectionContextFactory : IPipeContextFactory<ConnectionContext>
             var connectionContext = task.Result;
 
             connectionContext.Connection.ConnectionShutdownAsync += HandleShutdown;
+            var connectionLost = connectionContext.OnConnectionLost(HandleShutdown);
 
             // the client does not report a connection that closes while the handler is being added
             if (!connectionContext.Connection.IsOpen)
@@ -51,6 +52,8 @@ public class ConnectionContextFactory : IPipeContextFactory<ConnectionContext>
 
             void RemoveHandler(Task _)
             {
+                connectionLost.Unregister();
+
                 try
                 {
                     connectionContext.Connection.ConnectionShutdownAsync -= HandleShutdown;

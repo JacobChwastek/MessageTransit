@@ -1,5 +1,8 @@
 # RabbitMQ Transport
 
+> [!NOTE]
+> The RabbitMQ transport depends on RabbitMQ.Client 7.3; see [Upgrading the RabbitMQ transport to RabbitMQ.Client 7.3](../../migration/rabbitmq.md).
+
 RabbitMQ is an open-source message broker software that implements the Advanced Message Queuing Protocol (AMQP). It is written in the Erlang programming
 language and is built on the Open Telecom Platform framework for clustering and failover.
 
@@ -308,6 +311,10 @@ Go to [Exceptions to learn more on exception and faults](../concepts/exceptions.
 ## Publisher confirmations
 
 By default, sends and publishes wait for the broker to confirm receipt. With `SetAwaitAck(false)`, an operation can complete while a confirmation is still pending. If the channel or connection is already closing, the transport retries before writing. Immediate failures from the client follow the usual retry and error handling rules. Keep confirmations enabled when you need to know that the broker accepted the message.
+
+## Purging a queue at startup
+
+With `PurgeOnStartup = true`, a receive endpoint checks its queue the first time it connects. It removes waiting messages only when the queue has no consumers. After a reconnect, the endpoint keeps messages that accumulated while it was offline, even if the queue was empty at startup.
 
 ## Retrying messages
 

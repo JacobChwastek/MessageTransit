@@ -4,10 +4,10 @@
   "evaluation": {
     "method": "dotnet msbuild -getProperty/-getItem, evaluation only, no targets",
     "sdk_versions": [
-      "10.0.400"
+      "10.0.405"
     ],
     "msbuild_versions": [
-      "18.9.6"
+      "18.9.25"
     ],
     "contexts": [
       {
@@ -53,7 +53,7 @@
     ".github/workflows/nightly-transports.yml": "d451c26b5ec74772a68f04b69ac8e275ddcaa62c5d55180d9f31abb656a67b20",
     ".github/workflows/release.yml": "b6ada9ddaa8e6c792357eb78c589656f6551633263cc36eb24fe7bbaca03e7c1",
     "Directory.Build.props": "ddbd6d3542c4217a2fa15634e6b10eebea77aa5c90eb0289cbe9f4183de67d89",
-    "Directory.Packages.props": "6d12af38eb93c60c70c50b6b8e7e745899f5c212f7ac01507319d23d6c988398",
+    "Directory.Packages.props": "96904e2548cafd02e27489ac0ffc7792721e1a5c7974ebedd0e279356d4c3a3f",
     "MessageTransit.slnx": "b8857a4ad0d5e9a7cf906d66d16a4477f7e7a8daeaeac69047ab6318773e269f",
     "NuGetAudit.props": "e2746340f2403a1c9545af6de95b5edb610ed044328003c7cf8f290e466b17ee",
     "global.json": "20c93ca7812d0a9825eef71217156f95ab2f4fe5aadfeb22ebc1c24b630018d3",
@@ -647,7 +647,7 @@
           "element": "PackageVersion",
           "attributes": {
             "Include": "RabbitMQ.Client",
-            "Version": "7.2.2"
+            "Version": "7.3.1"
           }
         },
         {
@@ -9093,13 +9093,13 @@
               "id": "RabbitMQ.Client",
               "origin": "src/Transports/MessageTransit.RabbitMqTransport/MessageTransit.RabbitMqTransport.csproj",
               "kind": "direct",
-              "version": "7.2.2",
+              "version": "7.3.1",
               "version_source": "evaluated PackageVersion",
               "central_versions": [
                 {
                   "id": "RabbitMQ.Client",
                   "metadata": {
-                    "Version": "7.2.2"
+                    "Version": "7.3.1"
                   },
                   "origin": "Directory.Packages.props"
                 }

@@ -1,0 +1,1 @@
+../../../docs/migration/rabbitmq.md

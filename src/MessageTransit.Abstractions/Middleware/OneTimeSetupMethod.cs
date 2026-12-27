@@ -2,64 +2,20 @@ namespace MessageTransit;
 
 using System;
 using System.Threading.Tasks;
-using Internals;
 
 
-class OneTimeSetupMethod
+sealed class OneTimeSetupMethod<TPayload>(OneTimeSetupCallback callback)
+    where TPayload : class
 {
-    readonly OneTimeSetupCallback _callback;
-    readonly TaskCompletionSource<bool> _value;
+    readonly TaskCompletionSource<OneTimeContext<TPayload>> _value = new(TaskCreationOptions.RunContinuationsAsynchronously);
 
-    public OneTimeSetupMethod(OneTimeSetupCallback callback)
-    {
-        _callback = callback;
-        _value = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
-    }
+    public OneTimeSetupCallback Callback { get; } = callback;
 
-    public Task<bool> Value => _value.Task;
+    public Task<OneTimeContext<TPayload>> Value => _value.Task;
 
-    public Task SetupPayload()
-    {
-        try
-        {
-            var task = _callback();
-            if (task.Status == TaskStatus.RanToCompletion)
-            {
-                _value.TrySetResult(true);
+    public void SetResult(OneTimeContext<TPayload> handle) => _value.SetResult(handle);
 
-                return Task.CompletedTask;
-            }
-
-            async Task SetupAsync()
-            {
-                try
-                {
-                    await task.ConfigureAwait(false);
-
-                    _value.TrySetResult(true);
-                }
-                catch (Exception exception)
-                {
-                    _value.TrySetException(exception);
-
-                    throw;
-                }
-            }
-
-            return SetupAsync();
-        }
-        catch (Exception exception)
-        {
-            _value.TrySetException(exception);
-
-            throw;
-        }
-    }
-
-    public void SetPayload(Task<bool> value)
-    {
-        _value.TrySetFromTask(value);
-    }
+    public void SetException(Exception exception) => _value.SetException(exception);
 }
 
 
