@@ -1,66 +1,69 @@
-namespace MessageTransit.RabbitMqTransport
+namespace MessageTransit.RabbitMqTransport;
+
+using System.Threading;
+using System.Threading.Tasks;
+using Agents;
+using Internals;
+using RabbitMQ.Client;
+using RabbitMQ.Client.Events;
+
+
+public class SharedChannelContextFactory : IPipeContextFactory<ChannelContext>
 {
-    using System.Threading;
-    using System.Threading.Tasks;
-    using Agents;
-    using Internals;
-    using RabbitMQ.Client;
-    using RabbitMQ.Client.Events;
+    readonly IChannelContextSupervisor _supervisor;
 
-
-    public class SharedChannelContextFactory :
-        IPipeContextFactory<ChannelContext>
+    public SharedChannelContextFactory(IChannelContextSupervisor supervisor)
     {
-        readonly IChannelContextSupervisor _supervisor;
+        _supervisor = supervisor;
+    }
 
-        public SharedChannelContextFactory(IChannelContextSupervisor supervisor)
+    public IPipeContextAgent<ChannelContext> CreateContext(ISupervisor supervisor)
+    {
+        IAsyncPipeContextAgent<ChannelContext> asyncContext = supervisor.AddAsyncContext<ChannelContext>();
+
+        Task<ChannelContext> context = CreateChannel(asyncContext, supervisor.Stopped);
+
+        async Task HandleShutdown(object sender, ShutdownEventArgs args)
         {
-            _supervisor = supervisor;
+            if (args.Initiator != ShutdownInitiator.Application)
+                await asyncContext.Stop(args.ReplyText).ConfigureAwait(false);
         }
 
-        public IPipeContextAgent<ChannelContext> CreateContext(ISupervisor supervisor)
+        context.ContinueWith(task =>
         {
-            IAsyncPipeContextAgent<ChannelContext> asyncContext = supervisor.AddAsyncContext<ChannelContext>();
+            var channel = task.Result.Channel;
+            channel.ChannelShutdownAsync += HandleShutdown;
 
-            Task<ChannelContext> context = CreateChannel(asyncContext, supervisor.Stopped);
+            // The channel may close between the client's state check and handler registration.
+            if (channel.IsClosed)
+                asyncContext.Stop(channel.CloseReason?.ReplyText ?? "Channel closed").IgnoreUnobservedExceptions();
 
-            async Task HandleShutdown(object sender, ShutdownEventArgs args)
-            {
-                if (args.Initiator != ShutdownInitiator.Application)
-                    await asyncContext.Stop(args.ReplyText).ConfigureAwait(false);
-            }
+            asyncContext.Completed.ContinueWith(_ => channel.ChannelShutdownAsync -= HandleShutdown);
+        }, TaskContinuationOptions.OnlyOnRanToCompletion);
 
-            context.ContinueWith(task =>
-            {
-                task.Result.Channel.ChannelShutdownAsync += HandleShutdown;
+        return asyncContext;
+    }
 
-                asyncContext.Completed.ContinueWith(_ => task.Result.Channel.ChannelShutdownAsync -= HandleShutdown);
-            }, TaskContinuationOptions.OnlyOnRanToCompletion);
+    public IActivePipeContextAgent<ChannelContext> CreateActiveContext(ISupervisor supervisor,
+        PipeContextHandle<ChannelContext> context, CancellationToken cancellationToken)
+    {
+        return supervisor.AddActiveContext(context, CreateSharedChannel(context.Context, cancellationToken));
+    }
 
-            return asyncContext;
+    static async Task<ChannelContext> CreateSharedChannel(Task<ChannelContext> context, CancellationToken cancellationToken)
+    {
+        return context.IsCompletedSuccessfully()
+            ? new SharedChannelContext(context.Result, cancellationToken)
+            : new SharedChannelContext(await context.OrCanceled(cancellationToken).ConfigureAwait(false), cancellationToken);
+    }
+
+    Task<ChannelContext> CreateChannel(IAsyncPipeContextAgent<ChannelContext> asyncContext, CancellationToken cancellationToken)
+    {
+        static Task<ChannelContext> CreateChannelContext(ChannelContext context, CancellationToken createCancellationToken)
+        {
+            return Task.FromResult<ChannelContext>(new SharedChannelContext(context, createCancellationToken));
         }
 
-        public IActivePipeContextAgent<ChannelContext> CreateActiveContext(ISupervisor supervisor,
-            PipeContextHandle<ChannelContext> context, CancellationToken cancellationToken)
-        {
-            return supervisor.AddActiveContext(context, CreateSharedChannel(context.Context, cancellationToken));
-        }
-
-        static async Task<ChannelContext> CreateSharedChannel(Task<ChannelContext> context, CancellationToken cancellationToken)
-        {
-            return context.IsCompletedSuccessfully()
-                ? new SharedChannelContext(context.Result, cancellationToken)
-                : new SharedChannelContext(await context.OrCanceled(cancellationToken).ConfigureAwait(false), cancellationToken);
-        }
-
-        Task<ChannelContext> CreateChannel(IAsyncPipeContextAgent<ChannelContext> asyncContext, CancellationToken cancellationToken)
-        {
-            static Task<ChannelContext> CreateChannelContext(ChannelContext context, CancellationToken createCancellationToken)
-            {
-                return Task.FromResult<ChannelContext>(new SharedChannelContext(context, createCancellationToken));
-            }
-
-            return _supervisor.CreateAgent(asyncContext, CreateChannelContext, cancellationToken);
-        }
+        return _supervisor.CreateAgent(asyncContext, CreateChannelContext, cancellationToken);
     }
 }

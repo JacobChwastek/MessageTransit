@@ -305,6 +305,10 @@ These are the exchanges and queues used when messages fail. The failing message 
 
 Go to [Exceptions to learn more on exception and faults](../concepts/exceptions.md)
 
+## Publisher confirmations
+
+By default, sends and publishes wait for the broker to confirm receipt. With `SetAwaitAck(false)`, an operation can complete while a confirmation is still pending. If the channel or connection is already closing, the transport retries before writing. Immediate failures from the client follow the usual retry and error handling rules. Keep confirmations enabled when you need to know that the broker accepted the message.
+
 ## Retrying messages
 
 The RabbitMQ Management UI has the ability to retry faulted messages when used in conjunction with the [Shovel plugin](https://www.rabbitmq.com/docs/shovel). Faulted messages by default end up in the `*_error` queue that corresponds with the consumer queue.

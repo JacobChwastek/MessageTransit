@@ -10,8 +10,7 @@ using RabbitMQ.Client.Events;
 using RabbitMQ.Client.Exceptions;
 
 
-public class ChannelContextFactory :
-    IPipeContextFactory<ChannelContext>
+public class ChannelContextFactory : IPipeContextFactory<ChannelContext>
 {
     readonly ushort? _concurrentMessageLimit;
     readonly IConnectionContextSupervisor _supervisor;
@@ -42,6 +41,10 @@ public class ChannelContextFactory :
 
             channelContext.Channel.ChannelShutdownAsync += HandleShutdown;
             channelContext.ConnectionContext.Connection.ConnectionShutdownAsync += HandleShutdown;
+
+            // the client does not report a channel that closes while the handler is being added
+            if (channelContext.Channel.IsClosed)
+                _ = HandleShutdown(channelContext.Channel, channelContext.Channel.CloseReason);
 
             void RemoveHandlers()
             {

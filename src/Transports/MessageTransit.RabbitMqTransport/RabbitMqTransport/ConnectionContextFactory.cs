@@ -13,8 +13,7 @@ using RabbitMQ.Client.Events;
 using RabbitMQ.Client.Exceptions;
 
 
-public class ConnectionContextFactory :
-    IPipeContextFactory<ConnectionContext>
+public class ConnectionContextFactory : IPipeContextFactory<ConnectionContext>
 {
     readonly Lazy<ConnectionFactory> _connectionFactory;
     readonly IRabbitMqHostConfiguration _hostConfiguration;
@@ -45,6 +44,10 @@ public class ConnectionContextFactory :
             var connectionContext = task.Result;
 
             connectionContext.Connection.ConnectionShutdownAsync += HandleShutdown;
+
+            // the client does not report a connection that closes while the handler is being added
+            if (!connectionContext.Connection.IsOpen)
+                _ = HandleShutdown(connectionContext.Connection, connectionContext.Connection.CloseReason);
 
             void RemoveHandler(Task _)
             {
