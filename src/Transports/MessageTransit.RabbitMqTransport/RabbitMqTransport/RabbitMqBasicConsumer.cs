@@ -43,12 +43,17 @@ public class RabbitMqBasicConsumer : ConsumerAgent<ulong>, IAsyncBasicConsumer, 
 
         // the client drops the broker's response when the channel is closing, so the consumer may never be told that it was accepted
         _channel.Channel.ChannelShutdownAsync += HandleChannelShutdown;
+        var connectionLost = _channel.ConnectionContext.OnConnectionLost(HandleChannelShutdown);
 
         // The channel may close between the client's state check and handler registration.
         if (!Ready.IsCompleted && _channel.Channel.IsClosed)
             _ = HandleChannelShutdown(_channel.Channel, _channel.Channel.CloseReason);
 
-        _ = Completed.ContinueWith(_ => _channel.Channel.ChannelShutdownAsync -= HandleChannelShutdown, CancellationToken.None);
+        _ = Completed.ContinueWith(_ =>
+        {
+            connectionLost.Unregister();
+            _channel.Channel.ChannelShutdownAsync -= HandleChannelShutdown;
+        }, CancellationToken.None);
     }
 
     public Task HandleBasicConsumeOkAsync(string consumerTag, CancellationToken cancellationToken)

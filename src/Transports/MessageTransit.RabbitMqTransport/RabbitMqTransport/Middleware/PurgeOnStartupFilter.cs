@@ -1,49 +1,42 @@
-namespace MessageTransit.RabbitMqTransport.Middleware
+namespace MessageTransit.RabbitMqTransport.Middleware;
+
+using System.Threading.Tasks;
+
+
+/// <summary>
+/// Checks for queued messages once, when the receive endpoint starts.
+/// </summary>
+public class PurgeOnStartupFilter : IFilter<ChannelContext>
 {
-    using System.Threading.Tasks;
+    readonly string _queueName;
+    bool _startupChecked;
 
-
-    /// <summary>
-    /// Purges the queue on startup, only once per filter instance
-    /// </summary>
-    public class PurgeOnStartupFilter :
-        IFilter<ChannelContext>
+    public PurgeOnStartupFilter(string queueName)
     {
-        readonly string _queueName;
-        bool _queueAlreadyPurged;
+        _queueName = queueName;
+    }
 
-        public PurgeOnStartupFilter(string queueName)
+    public void Probe(ProbeContext context)
+    {
+        context.CreateFilterScope("purgeOnStartup");
+    }
+
+    public async Task Send(ChannelContext context, IPipe<ChannelContext> next)
+    {
+        if (!_startupChecked)
         {
-            _queueName = queueName;
-        }
+            var queue = await context.QueueDeclarePassive(_queueName, context.CancellationToken).ConfigureAwait(false);
 
-        public void Probe(ProbeContext context)
-        {
-            context.CreateFilterScope("purgeOnStartup");
-        }
-
-        public async Task Send(ChannelContext context, IPipe<ChannelContext> next)
-        {
-            var queueOk = await context.QueueDeclarePassive(_queueName, context.CancellationToken).ConfigureAwait(false);
-
-            if (queueOk.ConsumerCount == 0 && queueOk.MessageCount > 0)
-                await PurgeIfRequested(context, _queueName).ConfigureAwait(false);
-
-            await next.Send(context).ConfigureAwait(false);
-        }
-
-        async Task PurgeIfRequested(ChannelContext context, string queueName)
-        {
-            if (!_queueAlreadyPurged)
+            // An empty or shared queue also completes startup. Never replay a purge after losing its reply.
+            _startupChecked = true;
+            if (queue.ConsumerCount == 0 && queue.MessageCount > 0)
             {
-                var purgedMessageCount = await context.QueuePurge(queueName, context.CancellationToken).ConfigureAwait(false);
+                var count = await context.QueuePurge(_queueName, context.CancellationToken).ConfigureAwait(false);
 
-                LogContext.Debug?.Log("Purged {MessageCount} messages from queue {QueueName}", purgedMessageCount, queueName);
-
-                _queueAlreadyPurged = true;
+                LogContext.Debug?.Log("Purged {MessageCount} messages from queue {QueueName}", count, _queueName);
             }
-            else
-                LogContext.Debug?.Log("Queue {QueueName} was purged at startup, skipping", queueName);
         }
+
+        await next.Send(context).ConfigureAwait(false);
     }
 }

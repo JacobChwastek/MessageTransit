@@ -38,7 +38,14 @@ public class SharedChannelContextFactory : IPipeContextFactory<ChannelContext>
             if (channel.IsClosed)
                 asyncContext.Stop(channel.CloseReason?.ReplyText ?? "Channel closed").IgnoreUnobservedExceptions();
 
-            asyncContext.Completed.ContinueWith(_ => channel.ChannelShutdownAsync -= HandleShutdown);
+            // A lost connection invalidates every channel, regardless of who closed it.
+            var connectionLost = task.Result.ConnectionContext.OnConnectionLost((_, args) => asyncContext.Stop(args?.ReplyText ?? "Connection closed"));
+
+            asyncContext.Completed.ContinueWith(_ =>
+            {
+                connectionLost.Unregister();
+                channel.ChannelShutdownAsync -= HandleShutdown;
+            });
         }, TaskContinuationOptions.OnlyOnRanToCompletion);
 
         return asyncContext;

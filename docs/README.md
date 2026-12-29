@@ -10,6 +10,7 @@ Browse the published guides on the [MessageTransit documentation site](https://j
 - [StackExchange.Redis 3 upgrade](migration/redis.md): the StackExchange.Redis 3 changes that affect Redis saga storage and the applications that use it.
 - [NUnit 5](migration/nunit-5.md): the NUnit 5 changes that affect test projects using `MessageTransit.TestFramework`.
 - [SqlClient 7](migration/sql-server.md): Microsoft.Data.SqlClient 7 for the SQL Server transport and Dapper packages, including Microsoft Entra authentication.
+- [RabbitMQ.Client 7.3 upgrade](migration/rabbitmq.md): the fix for operations that never completed after a lost connection, and the RabbitMQ.Client 7.3 changes that affect applications.
 - [Quartz 4 upgrade](migration/quartz-4.md): the Quartz 4 changes that affect `MessageTransit.Quartz`, including scheduler ownership when the bus stops.
 - [Bus outbox on typed bus instances](migration/typed-bus-outbox.md): the EF Core and MongoDB bus outbox inside `AddMessageTransit<TBus>`, the change for hosts with a default bus, and the one-bus-per-store rule.
 

@@ -41,6 +41,7 @@ public class ChannelContextFactory : IPipeContextFactory<ChannelContext>
 
             channelContext.Channel.ChannelShutdownAsync += HandleShutdown;
             channelContext.ConnectionContext.Connection.ConnectionShutdownAsync += HandleShutdown;
+            var connectionLost = channelContext.ConnectionContext.OnConnectionLost(HandleShutdown);
 
             // the client does not report a channel that closes while the handler is being added
             if (channelContext.Channel.IsClosed)
@@ -48,6 +49,8 @@ public class ChannelContextFactory : IPipeContextFactory<ChannelContext>
 
             void RemoveHandlers()
             {
+                connectionLost.Unregister();
+
                 try
                 {
                     channelContext.ConnectionContext.Connection.ConnectionShutdownAsync -= HandleShutdown;

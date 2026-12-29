@@ -2,124 +2,96 @@ namespace MessageTransit;
 
 using System;
 using System.Collections.Generic;
-using System.Diagnostics.CodeAnalysis;
-using System.Runtime.ExceptionServices;
 using System.Threading.Tasks;
 
 
-class OneTimeContextPayload<TPayload> :
-    OneTimeContext<TPayload>
+sealed class OneTimeContextPayload<TPayload>
     where TPayload : class
 {
-    Task<bool>? _createValue;
-    Queue<OneTimeSetupMethod>? _pending;
-    TaskCompletionSource<bool> _value;
+    Queue<OneTimeSetupMethod<TPayload>>? _pending;
+    Task<OneTimeContext<TPayload>>? _setup;
 
-    public OneTimeContextPayload()
-    {
-        _value = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
-    }
-
-    public Task Value => _value.Task;
-
-    public bool HasValue => _value.Task.Status == TaskStatus.RanToCompletion;
-
-    public bool IsFaultedOrCanceled => _value.Task.IsFaulted || _value.Task.IsCanceled;
-
-    public void Evict()
+    void Evict(SetupHandle handle)
     {
         lock (this)
         {
-            _value = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
-            _createValue = null;
+            // A late failure from a previous setup must not evict its replacement.
+            if (_setup is { IsCompletedSuccessfully: true } && ReferenceEquals(_setup.Result, handle))
+                _setup = null;
         }
     }
 
-    public Task RunOneTime(Func<OneTimeSetupMethod> oneTimeSetupMethodFactory)
+    public Task<OneTimeContext<TPayload>> RunOneTime(OneTimeSetupCallback callback)
     {
+        OneTimeSetupMethod<TPayload> setup;
         lock (this)
         {
-            if (HasValue)
-                return _value.Task;
+            if (_setup is { IsCompletedSuccessfully: true })
+                return _setup;
 
-            var pendingValue = oneTimeSetupMethodFactory();
+            setup = new OneTimeSetupMethod<TPayload>(callback);
 
-            if (_createValue == null)
-                _createValue = RunOnce(pendingValue);
-            else
-                (_pending ??= new Queue<OneTimeSetupMethod>(1)).Enqueue(pendingValue);
+            if (_setup != null)
+            {
+                (_pending ??= new Queue<OneTimeSetupMethod<TPayload>>(1)).Enqueue(setup);
 
-            return pendingValue.Value;
+                return setup.Value;
+            }
+
+            _setup = setup.Value;
         }
+
+        _ = RunOnce(setup);
+
+        return setup.Value;
     }
 
-    async Task<bool> RunOnce(OneTimeSetupMethod oneTimeSetupMethod)
+    async Task RunOnce(OneTimeSetupMethod<TPayload> setup)
     {
-        ExceptionDispatchInfo dispatchInfo;
-
-        var setupPayload = oneTimeSetupMethod;
-        do
+        while (true)
         {
             try
             {
-                await setupPayload.SetupPayload().ConfigureAwait(false);
-
-                SetResult(true);
-
-                return true;
+                await setup.Callback().ConfigureAwait(false);
             }
-            catch (Exception ex)
+            catch (Exception exception)
             {
-                dispatchInfo = ExceptionDispatchInfo.Capture(ex.GetBaseException());
+                lock (this)
+                {
+                    // Only the caller whose callback ran owns this failure. Let the next caller try its own setup.
+                    setup.SetException(exception);
+
+                    if (_pending is not { Count: > 0 })
+                    {
+                        _setup = null;
+                        return;
+                    }
+
+                    setup = _pending.Dequeue();
+                    _setup = setup.Value;
+                }
+
+                continue;
             }
-        }
-        while (TryTake(out setupPayload));
 
-        SetException(dispatchInfo);
-
-        dispatchInfo.Throw();
-
-        throw dispatchInfo.SourceException;
-    }
-
-    bool TryTake([NotNullWhen(true)] out OneTimeSetupMethod? pendingValue)
-    {
-        lock (this)
-        {
-            if (_pending is { Count: > 0 })
+            lock (this)
             {
-                pendingValue = _pending.Dequeue();
-                return true;
+                var handle = new SetupHandle(this);
+                setup.SetResult(handle);
+
+                while (_pending is { Count: > 0 })
+                    _pending.Dequeue().SetResult(handle);
+
+                _pending = null;
             }
-        }
 
-        pendingValue = default;
-        return false;
-    }
-
-    void SetResult(bool value)
-    {
-        lock (this)
-        {
-            _value.TrySetResult(value);
-
-            while (_pending is { Count: > 0 })
-                _pending.Dequeue().SetPayload(_value.Task);
-
-            _pending = null;
+            return;
         }
     }
 
-    void SetException(ExceptionDispatchInfo dispatchInfo)
+
+    sealed class SetupHandle(OneTimeContextPayload<TPayload> owner) : OneTimeContext<TPayload>
     {
-        lock (this)
-        {
-            _value.TrySetException(dispatchInfo.SourceException);
-
-            while (_pending is { Count: > 0 })
-                _pending.Dequeue().SetPayload(_value.Task);
-
-            _pending = null;
-        }
+        public void Evict() => owner.Evict(this);
     }
 }
